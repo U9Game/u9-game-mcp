@@ -1,0 +1,12 @@
+# Only the public client examples and guides belong in this repository.
+*
+!/.gitignore
+!/README.md
+!/README.en.md
+!/clients/
+!/clients/codex.toml
+!/clients/cursor.json
+!/clients/claude-code.json
+!/examples/
+!/examples/uten_mcp.py
+!/examples/README.md
