@@ -17,7 +17,7 @@
 Ask how three racing games present a personal best. Pick a layout, then ask your AI to turn it into a Unity component hierarchy and test cases for a dropped connection during reward collection. You can do it all in one conversation.
 
 <p align="center">
-  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en#demo"><img src="https://saasimg.tos-cn-guangzhou.volces.com/f/game-dev-mcp/web/8e3f1c1e737552e1c75dfafeeba7b9f15c7c0e088cc923120a2a857b1eee9673/poster.webp" width="640" alt="Watch the UTen Game MCP product tour in Chinese, covering game search, UI comparisons, motion references, and development skills"></a>
+  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en#demo"><img src="docs/uten-mcp-demo.webp" width="640" alt="Watch the UTen Game MCP product tour in Chinese, covering game search, UI comparisons, motion references, and development skills"></a>
 </p>
 
 ## What you can build with UTen

@@ -15,7 +15,7 @@
 [UTen 幼狮](https://game.uten.cn/?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp) 让你在 Codex、Cursor、Claude Code 等 AI 客户端里查游戏参考、做策划、拆界面、找素材。通过远程 MCP（Model Context Protocol）接入后，你可以在同一段对话里对比三款游戏的结算页，再让 AI 把选定的设计写成 Unity 组件清单和试玩用例。
 
 <p align="center">
-  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp#demo"><img src="https://saasimg.tos-cn-guangzhou.volces.com/f/game-dev-mcp/web/8e3f1c1e737552e1c75dfafeeba7b9f15c7c0e088cc923120a2a857b1eee9673/poster.webp" width="640" alt="观看 UTen Game MCP 30 秒功能演示，了解游戏检索、界面对比、动效素材和开发技能"></a>
+  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp#demo"><img src="docs/uten-mcp-demo.webp" width="640" alt="观看 UTen Game MCP 30 秒功能演示，了解游戏检索、界面对比、动效素材和开发技能"></a>
 </p>
 
 ## UTen 里有什么
