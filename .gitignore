@@ -3,6 +3,7 @@
 !/.gitignore
 !/README.md
 !/README.en.md
+!/README.zh-CN.md
 !/clients/
 !/clients/codex.toml
 !/clients/cursor.json

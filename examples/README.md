@@ -1,64 +1,70 @@
-# UTen MCP 接口示例 · Python quickstart
+# UTen Game MCP · Python quickstart
 
-[中文接入指南](../README.md) · [English setup](../README.en.md) · [示例源码](uten_mcp.py)
+[English guide](../README.md) · [中文接入指南](../README.zh-CN.md) · [Python source](uten_mcp.py)
 
-在 Codex、Cursor、Claude Code 里使用时，按[官网指引](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp)完成 OAuth 即可。下面的可选示例适合想在自己的 Python 程序中访问 MCP 的开发者。请从仓库根目录执行，使用 Python 3.11 或更新版本。
+For Codex, Cursor, or Claude Code, use the [hosted setup guide](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en). The Python example is for developers building an MCP client. Run these commands from the repository root with Python 3.11 or later.
 
-## 1. 检查服务发现 · Check discovery
+在 AI 客户端中使用时，直接按[官网指引](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp)连接即可。以下示例供开发者在自己的程序中调用 MCP，使用 Python 3.11 或更新版本，从仓库根目录运行。
+
+## 1. Check discovery · 检查服务发现
 
 ```sh
 python examples/uten_mcp.py --check
 ```
 
-无需账号或第三方依赖。脚本读取公开的 OAuth 元数据，核对资源地址、授权服务和 PKCE 支持。看到 `Discovery OK` 说明发现步骤正常，尚未验证账号或工具权限。
+This checks the public OAuth metadata without a token or extra dependencies. `Discovery OK` confirms the resource URL, issuer, and PKCE support. Account access is checked separately.
 
-## 2. 读取工具和技能 · List tools and search skills
+此步骤无需账号或第三方依赖。`Discovery OK` 表示服务发现正常，尚未验证账号和工具权限。
 
-使用独立 Python 虚拟环境，激活后运行以下命令。每条查询命令都会提示输入 **UTen 手动访问令牌**，可在官网「账号中心 → 访问凭证」获取。脚本也支持从已设置的 `UTEN_MCP_TOKEN` 环境变量读取。
+## 2. List tools and search skills · 读取工具与技能
+
+Activate a virtual environment, install the SDK, then run either query. Enter your **UTen personal access token** at the hidden prompt or supply it through `UTEN_MCP_TOKEN`. Find it under **账号中心 → 访问凭证** (Account center → Access credentials). Issuing a replacement invalidates the previous manual token.
+
+激活虚拟环境后安装 SDK，再执行查询。按提示输入 UTen「账号中心 → 访问凭证」中的手动令牌，也可通过环境变量 `UTEN_MCP_TOKEN` 提供。换发令牌会使旧令牌失效。
 
 ```sh
 python -m pip install "mcp==2.1.1" "httpx2[socks]>=2.5,<3"
 python examples/uten_mcp.py --tools
-python examples/uten_mcp.py --skills "游戏手感"
+python examples/uten_mcp.py --skills "game feel"
 ```
 
-- `--tools` 通过 `tools/list` 分页列出可用工具名。
-- `--skills` 调用一次 `list_skills`，最多返回 3 条匹配结果。两条命令均不调用积分工具。
-- 令牌仅供本人使用。请勿写进源文件、命令行参数或版本库。已有手动令牌时直接使用，换发将使旧令牌失效。
+- `--tools` lists available tool names across all pages. 通过 `tools/list` 分页列出可用工具。
+- `--skills` calls `list_skills` once for up to three results. 也支持 `--skills "游戏手感"` 等中文查询。
+- Both commands are free of UTen credit charges. Keep your token out of source files, command arguments, and Git. 两条命令都不扣积分。请勿把令牌写入代码、命令行参数或版本库。
 
-**English** · Run the commands above from the repository root with Python 3.11+. The discovery check needs no dependencies or sign-in. For authenticated requests, install the SDK in a virtual environment and enter your UTen personal token at the hidden prompt or provide it through `UTEN_MCP_TOKEN`. Get a token under **账号中心 → 访问凭证**. The example only lists tools or searches up to three skills.
+## 3. Tool examples · 常用工具与参数
 
-## 3. 常用工具与参数 · Tool examples
+Pass these `arguments` objects to the MCP SDK. Replace values in angle brackets with real IDs or names returned by a previous call. Use `tools/list` for the latest `inputSchema`.
 
-下面是传给 MCP SDK 的工具名和 `arguments` 示例。将带尖括号的值替换为上一步实际返回的标识。完整参数和约束以当前 `tools/list` 返回的 `inputSchema` 为准。
+以下参数可传给 MCP SDK。把尖括号中的示例值替换为上一步返回的标识或名称，完整参数以 `tools/list` 返回的 `inputSchema` 为准。
 
-### 免费查询 · Free lookups
+### Free lookups · 免费查询
 
-| 工具 | arguments | 用途 |
+| Tool | Arguments | Purpose · 用途 |
 | --- | --- | --- |
-| `list_skills` | `{"query":"游戏手感","limit":3}` | 查询技能目录 |
-| `get_skill` | `{"name":"<skills[].name>"}` | 读取选中的技能说明 |
-| `get_game_development_context` | `{"query":"Godot 寻路"}` | 查引擎开发指南 |
-| `search_animations` | `{"category":"shop","query":"打开","limit":3}` | 查商城打开动效 |
-| `get_animation` | `{"id":"<items[].id>"}` | 读取动效详情 |
-| `list_assets` | `{"query":"脚步声","kind":"sound","limit":3}` | 查音效候选 |
-| `get_asset` | `{"id":"<assets[].id>"}` | 查许可、来源和下载信息 |
+| `list_skills` | `{"query":"game feel","limit":3}` | Find skills · 查询技能目录 |
+| `get_skill` | `{"name":"<skills[].name>"}` | Read a guide · 读取技能说明 |
+| `get_game_development_context` | `{"query":"Godot pathfinding"}` | Get engine guidance · 查引擎指南 |
+| `search_animations` | `{"category":"shop","query":"打开","limit":3}` | Find shop opening animations · 查商城打开动效 |
+| `get_animation` | `{"id":"<items[].id>"}` | Inspect a clip · 读取动效详情 |
+| `list_assets` | `{"query":"footsteps","kind":"sound","limit":3}` | Find sounds · 查音效候选 |
+| `get_asset` | `{"id":"<assets[].id>"}` | Check licensing and downloads · 查许可与下载信息 |
 
-### 积分工具 · Metered tools
+### Metered tools · 积分工具
 
-以下调用可能消耗积分，示例脚本不会自动运行它们。使用前请查看[计费规则](https://game.uten.cn/pricing?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#features)。
+These calls can consume credits. The sample script never runs them automatically. [View pricing](https://game.uten.cn/pricing?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#features). 以下工具可能消耗积分，示例脚本不会自动调用。
 
-| 工具 | arguments | 用途 |
+| Tool | Arguments | Purpose · 用途 |
 | --- | --- | --- |
-| `search_archived_games` | `{"query":"三消","orientation":"portrait","limit":3}` | 找竖屏三消游戏 |
-| `search_archived_screens` | `{"category":"settlement","orientation":"portrait","distinct_games":true,"sort":"reference","limit":3}` | 每款游戏取一个结算页 |
-| `get_screen_image` | `{"source_id":"<source_id>"}` | 获取指定页面参考图 |
-| `get_screen_spec` | `{"source_id":"<source_id>","engine":"unity","format":"json"}` | 读取 Unity 界面规格 |
-| `get_game_style` | `{"game":"<游戏全名>"}` | 查看风格参数 |
-| `get_game_flow` | `{"game":"<游戏全名>"}` | 分析页面间的跳转线索 |
-| `plan_ui_kit` | `{"goal":"竖屏结算页突出再来一局按钮","format":"card"}` | 规划单个界面 |
-| `plan_game_design` | `{"goal":"讨论一款修理灯塔的单指解谜游戏，只要文字草案"}` | 讨论整款游戏 |
+| `search_archived_games` | `{"query":"三消","orientation":"portrait","limit":3}` | Find portrait match-three games · 找竖屏三消游戏 |
+| `search_archived_screens` | `{"category":"settlement","orientation":"portrait","distinct_games":true,"sort":"reference","limit":3}` | Find distinct results screens · 每款游戏取一个结算页 |
+| `get_screen_image` | `{"source_id":"<source_id>"}` | Fetch an image · 获取页面参考图 |
+| `get_screen_spec` | `{"source_id":"<source_id>","engine":"unity","format":"json"}` | Read a Unity spec · 读取 Unity 界面规格 |
+| `get_game_style` | `{"game":"<full game name>"}` | Inspect visual style · 查看风格参数 |
+| `get_game_flow` | `{"game":"<full game name>"}` | Trace screen transitions · 分析页面跳转 |
+| `plan_ui_kit` | `{"goal":"Make Retry the main action on a portrait results screen.","format":"card"}` | Plan one screen · 规划单个界面 |
+| `plan_game_design` | `{"goal":"Discuss a one-touch lighthouse repair puzzle in chat."}` | Plan a game · 讨论整款游戏 |
 
-例如，先用 `search_archived_screens` 取得候选页，再选中一个结果，把它的 `source_id` 原样传给 `get_screen_spec`。如果需要查看原图，再单独请求 `get_screen_image`。不要把图片链接、游戏名或示例占位符当成页面编号。
+For a screen breakdown, choose a `search_archived_screens` result and pass its `source_id` unchanged to `get_screen_spec`. Call `get_screen_image` separately if you need the image. Preserve the game name and screen ID when citing references. Label converted specs and design suggestions separately from observed details.
 
-返回内容可能包含文本、结构化数据或图片。引用时保留游戏名与页面编号，区分观察到的布局、由工具转换的规格和自己的设计建议。
+拆解界面时，先从 `search_archived_screens` 选中一条结果，把 `source_id` 原样传给 `get_screen_spec`。需要原图时再调用 `get_screen_image`。引用时保留游戏名与页面编号，区分画面观察、工具转换的规格和自己的设计建议。
