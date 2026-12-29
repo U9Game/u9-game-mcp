@@ -4,6 +4,7 @@
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp;
   <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en">Website</a> &nbsp; · &nbsp;
   <a href="https://game.uten.cn/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en"><strong>Connect MCP</strong></a> &nbsp; · &nbsp;
+  <a href="#official-game-development-skill"><strong>Get the Skill</strong></a> &nbsp; · &nbsp;
   <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en#demo">▶ 30s demo</a>
 </p>
 
@@ -46,7 +47,42 @@ Use only UTen's list_skills to find up to three skills about game feel.
 For each one, tell me what problem it helps solve in a single sentence.
 ```
 
-### Manual setup
+## Official game development Skill
+
+[Download v1.0.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.0.0.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#skills)
+
+**“Show me three results screens”** starts a reference search. **“Redesign my results screen”** asks for a layout. The optional `uten-game-dev` Skill helps your agent tell these requests apart and use the right tools on your connected UTen MCP server.
+
+1. Connect and sign in above. Extract the ZIP or copy the [uten-game-dev folder](skills/uten-game-dev) from this repository.
+2. Place that folder under the skills directory in your game project. Keep `agents/openai.yaml` beside the Skill in its original subfolder.
+3. Reopen the project, start a new chat and select the Skill. Try the free check below.
+
+| Client | Verify this file exists relative to the project root | To select the Skill |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/uten-game-dev/SKILL.md` | `$uten-game-dev` |
+| [Cursor](https://cursor.com/docs/context/skills) | `.agents/skills/uten-game-dev/SKILL.md` | Select `uten-game-dev` in the agent |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/uten-game-dev/SKILL.md` | `/uten-game-dev` |
+
+```text
+Use uten-game-dev. Only use UTen's free list_skills and get_skill tools.
+Find and read a skill about game feel. Name the skill you read, then suggest
+two ways to make jumps feel more responsive and a playtest for each.
+```
+
+Check the tool history for **both** calls and a returned name such as `game-feel`. If the agent skips UTen, select the Skill explicitly and check that MCP is signed in. Clients without Skill support can use the [project rules](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#install-setup).
+
+| Try asking | What to expect |
+| --- | --- |
+| “Design a one-thumb rooftop runner in Godot. Let's discuss level one in chat first.” | A playable loop, risks and a first test. No files yet. |
+| “Rebuild my prototype from these files. Identify missing evidence before coding.” | A comparison of observed rules, input and restart behavior. Supply materials you can use. A title alone leads to an original variation. |
+| “Write a text-only HTML development plan for the runner, with milestones and acceptance criteria.” | Open the report and approve a specific revision before implementation. Export needs local file access and Python. |
+| “Compare three results screens from different games. Show the IDs and where each puts Retry.” | Three references and a comparison. Select one ID to inspect its layout. |
+| “Only redesign my results screen for a narrow phone.” | A single-screen layout with actions and states. |
+| “List three archer assets and check the licenses before downloading.” | Asset IDs and any gaps in usage rights. |
+
+Planning and reference searches can cost credits. One request may use several tools. See [pricing](https://game.uten.cn/pricing) before expanding the scope.
+
+## Manual MCP setup
 
 Name the server `UTen-Game-MCP`. Choose **Streamable HTTP** with browser-based **OAuth** and leave custom headers empty. Use this endpoint.
 

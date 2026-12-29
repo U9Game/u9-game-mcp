@@ -1,0 +1,15 @@
+interface:
+  display_name: "UTen Game Development"
+  short_description: "Plan games, compare UI and prototype with UTen MCP"
+  default_prompt: "Use $uten-game-dev to look up game feel in UTen and suggest two ways to improve jump timing using only free skill tools."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "UTen-Game-MCP"
+      description: "UTen Game MCP"
+      transport: "streamable_http"
+      url: "https://game.uten.cn/mcp"
+
+policy:
+  allow_implicit_invocation: true

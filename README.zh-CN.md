@@ -4,6 +4,7 @@
   <a href="README.md">English</a> · <strong>简体中文</strong> &nbsp; · &nbsp;
   <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp">官网</a> &nbsp; · &nbsp;
   <a href="https://game.uten.cn/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp"><strong>立即接入</strong></a> &nbsp; · &nbsp;
+  <a href="#官方游戏开发-skill"><strong>下载官方 Skill</strong></a> &nbsp; · &nbsp;
   <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp#demo">▶ 观看 30 秒演示</a>
 </p>
 
@@ -46,7 +47,41 @@
 每项用一句话说明它能帮我解决什么问题。
 ```
 
-### 手动添加服务
+## 官方游戏开发 Skill
+
+[下载 v1.0.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.0.0.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#skills)
+
+**“找三张结算页参考”** 会先查询归档，**“帮我改结算页”** 则需要一份布局方案。安装 `uten-game-dev` 后，AI 可以根据你的需求选择已连接的 UTen MCP 工具。
+
+1. 按上方说明连接并登录 MCP。解压下载包，或直接复制仓库里的 [uten-game-dev 文件夹](skills/uten-game-dev)。
+2. 把整个文件夹放进游戏项目对应的技能目录，保留其中的 `agents/openai.yaml`。
+3. 重新打开项目，新建对话，选中 Skill，发送下面的免费自检指令。
+
+| 客户端 | 相对项目根目录，确认文件在这里 | 手动选中 |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/uten-game-dev/SKILL.md` | `$uten-game-dev` |
+| [Cursor](https://cursor.com/docs/context/skills) | `.agents/skills/uten-game-dev/SKILL.md` | 在 Agent 中选择 `uten-game-dev` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/uten-game-dev/SKILL.md` | `/uten-game-dev` |
+
+```text
+请用 uten-game-dev。只调用 UTen 的免费工具 list_skills 和 get_skill，
+查找并读取 game feel 相关技能。告诉我读了哪一项，再给两条让跳跃更跟手的建议和测试方法。
+```
+
+检查工具记录里有没有**查找和读取两次调用**，以及实际返回的技能名，例如 `game-feel`。如果 AI 跳过了工具，先手动选中 Skill，再检查 MCP 登录状态。客户端暂不支持 Skill 时，可用[项目规则](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#install-setup)。
+
+| 你可以这样问 | 应该得到什么 |
+| --- | --- |
+| 用 Godot 做个单指屋顶跑酷，先聊第一关，先不要文件。 | 操作、失败和重试流程，首关风险与验收点。 |
+| 根据我提供的自有游戏资料复刻原型，先列出缺失证据。 | 区分已核实规则和推测，核对开局、操作、胜负与重试。只有名称时会按玩法设计原创变体。 |
+| 给跑酷项目出一份纯文字 HTML 开发计划，列里程碑和验收条件。 | 打开报告核对范围，确认本版后再开发。导出需要本地文件权限和 Python。 |
+| 找三款不同游戏的结算页，对比再来一次的位置，保留编号。 | 参考对比和页面编号，可选一页继续查规格。 |
+| 只改结算页，让窄屏手机上的主按钮更好点。 | 单页布局、按钮主次、交互状态和窄屏适配建议。 |
+| 找三个弓手素材，先看授权，暂不下载。 | 素材编号、用途和待核实的许可。 |
+
+策划和参考检索等可能消耗积分，一条需求可能调用多个工具。详见[计费说明](https://game.uten.cn/pricing)。
+
+## 手动添加服务
 
 名称填 `UTen-Game-MCP`，传输方式选 **Streamable HTTP**，认证选 **OAuth** 并留空自定义请求头。复制以下服务地址。
 
