@@ -38,39 +38,41 @@
 
 [Codex](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#codex) · [Cursor](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#cursor) · [Claude Code](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#claude) · [WorkBuddy](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#workbuddy) · [Google Antigravity](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#antigravity) · [其他 MCP 客户端](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#generic)
 
-### 一条提示词，连接 MCP、安装官方 Skill 并自动免费自检
+### 一条提示词，安装 MCP、官方 Skill 和项目指引并自动自检
 
-打开游戏项目，把下方提示词复制给 AI，或点击上方客户端名称获取专用版本。需要登录时，在浏览器用中国大陆手机号和短信验证码登录 UTen，核对账号后点击「允许连接」。已连接的用户也可以直接发送，补装或检查 Skill。
+打开游戏项目，把下方提示词发给 AI。点击上方客户端名称可获取专用版本。如需登录，在浏览器里用中国大陆手机号和短信验证码登录 UTen，核对账号后点击「允许连接」。老用户可以用同一条提示词升级。
 
 ```text
-请在当前项目中连接 UTen Game MCP，安装官方 uten-game-dev Skill，完成后自动执行第 3 步免费自检。
+请在这个游戏项目中连接 UTen Game MCP、安装官方 Skill 并加入简短项目指引，完成后自动免费自检。
 
 1. 通过 Streamable HTTP 连接 UTen-Game-MCP，地址为 https://game.uten.cn/mcp
-已有相同地址的服务（包括旧名 uten）就复用，不覆盖同名不同地址的配置。
-由我在浏览器里确认 OAuth 授权，不要在聊天中索要密码或令牌。已连接就直接继续第 2 步。
+按地址复用已有连接（包括旧名 uten），不要替换同名不同地址的配置。由我在浏览器中确认 OAuth，不要在聊天中索要密码或令牌。
 
-2. 已安装 uten-game-dev 就复用，不覆盖已有文件。缺少时下载官方安装包
-https://game.uten.cn/assets/uten-game-dev-v1.0.0.zip
-安装前核对 SHA-256，不一致就停止安装并报告。
-5fc5c5eca034e978e670735fbf1a597e036e60c2960fad65e5eea47ebc20020d
-仅安装包内的 uten-game-dev/SKILL.md 和 uten-game-dev/agents/openai.yaml。
-Codex、Cursor、Antigravity 把文件夹放入项目的 .agents/skills/ 下。
-Claude Code 放入 .claude/skills/ 下。WorkBuddy 通过技能页导入 ZIP。
-其他客户端使用其支持的技能导入方式，不猜测路径。支持刷新时，刷新 Skill 和 MCP 工具列表。
+2. 使用 uten-game-dev v1.1.1。相同版本直接复用。缺少或过旧时下载官方包
+https://game.uten.cn/assets/uten-game-dev-v1.1.1.zip
+解压前核对 SHA-256，不一致就停止安装并报告。
+3d0ff4f5564191aa2140353726fc4d1e883313469bb9b31bd22136e09cb0abeb
+只安装 uten-game-dev/SKILL.md 和 uten-game-dev/agents/openai.yaml。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
 
-3. 检查客户端能否识别并加载本地 uten-game-dev，能用就启用它。
-即使不支持 Skill，也要单独测试 UTen MCP。只用以下两个免费工具，不调用付费工具。
-先调用 list_skills(query="game feel", limit=3)，再把最匹配的真实返回名称传给 get_skill(name=...)。
-确认读到了非空的技能正文。分别报告 MCP 连接、本地 Skill 识别和两次工具调用的结果，
-给出实际技能名和正文中的一条建议。未验证的项目要明确标出。
-如果必须重启或新开对话，请给我第 3 步的续测指令，无需重新安装。
+3. 确认 Skill 可用后，把下方规则合并到项目根目录的 AGENTS.md，仅添加一次。文件缺失就新建，保留其他规则，有冲突先问我。Claude Code 使用 CLAUDE.md，同时将下方路径的 .agents/ 换成 .claude/。通过客户端导入时，在支持的项目指令中按已安装的技能名引用。不要修改全局设置。
+## UTen game development
+
+For video game development tasks, including research, design, planning, art direction, UI, game feel, implementation and review, first read `.agents/skills/uten-game-dev/SKILL.md` and use its relevant workflow. Skip this for unrelated work and local-only requests.
+
+4. 刷新发现结果。即使不支持本地安装，也要测试 MCP。只用免费工具，先调用 list_skills(query="game feel", limit=3)，再从返回的 skills[].name 中选最匹配的原名调用 get_skill(name=...)，确认正文非空。分别报告连接状态、本地 Skill 版本和识别情况、项目指引、两次调用、实际技能名及一条建议。受阻项标为未验证。必须新开对话时给出继续自检的指令。
 ```
 
-**怎样算成功？** 除了 MCP 已连接，还要看到本地 `uten-game-dev` 已识别，两次工具调用都成功，并返回实际读取的技能名，例如 `game-feel`。这次自检不消耗 UTen 积分。
+**再开一个新对话检查自动调用。** 直接说「平台跳跃总是按晚一点就跳不起来，只用免费经验给我两个能试的参数」。查看是否读了本地 Skill，并查到免费的手感指南。连接自检通过后，仍需单独验证自然触发。
+
+[查看简短的 AGENTS.md 指引](skills/AGENTS.snippet.md)
 
 ## 官方游戏开发 Skill
 
-[下载 v1.0.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.0.0.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#skills)
+交付开发报告时，AI 应核对最终 HTML、版本及同目录的凭据，分享核验过的原件。未经核验的草案只供阅读，正式开发仍需用户明确确认。
+
+[下载 v1.1.1](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.1.1.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#skills)
+
+开发报告用一张低清总览展示关键界面，与素材库参考逐屏对照。确认后先试装授权素材，再一次汇总缺件，跨屏合图。实机出现网页式卡片、默认按钮或整图热点时只能交付原型。3D 项目还会按需规划建模设定、材质贴图、环境、特效和界面分件，并核对实际模型和材质槽。
 
 **“找三张结算页参考”** 会先查询归档，**“帮我改结算页”** 则需要一份布局方案。安装 `uten-game-dev` 后，AI 可以根据你的需求选择已连接的 UTen MCP 工具。
 
@@ -80,7 +82,7 @@ Claude Code 放入 .claude/skills/ 下。WorkBuddy 通过技能页导入 ZIP。
 
 1. 按上方说明连接并登录 MCP。解压下载包，或直接复制仓库里的 [uten-game-dev 文件夹](skills/uten-game-dev)。
 2. 把整个文件夹放进游戏项目对应的技能目录，保留其中的 `agents/openai.yaml`。
-3. 重新打开项目，新建对话，选中 Skill，发送下面的免费自检指令。
+3. 以 Codex 为例，把[简短指引](skills/AGENTS.snippet.md)合并到项目根目录的 `AGENTS.md`，保留已有规则，仅添加一次。重新打开项目，新建对话，发送下方免费自检指令。
 
 | 客户端 | 相对项目根目录，确认文件在这里 | 手动选中 |
 | --- | --- | --- |
