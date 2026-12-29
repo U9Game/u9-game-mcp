@@ -19,6 +19,8 @@
 !/clients/claude-code.json
 !/examples/
 !/examples/uten_mcp.py
+!/examples/export_ui.py
+!/examples/test_export_ui.py
 !/examples/README.md
 !/skills/
 !/skills/uten-game-dev/
@@ -28,3 +30,4 @@
 !/skills/uten-game-dev-v1.0.0.zip
 !/skills/AGENTS.snippet.md
 !/skills/uten-game-dev-v1.1.1.zip
+!/skills/uten-game-dev-v1.2.0.zip

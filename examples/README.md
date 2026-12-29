@@ -59,7 +59,7 @@ These calls can consume credits. The sample script never runs them automatically
 | `search_archived_games` | `{"query":"三消","orientation":"portrait","limit":3}` | Find portrait match-three games · 找竖屏三消游戏 |
 | `search_archived_screens` | `{"category":"settlement","orientation":"portrait","distinct_games":true,"sort":"reference","limit":3}` | Find distinct results screens · 每款游戏取一个结算页 |
 | `get_screen_image` | `{"source_id":"<source_id>"}` | Fetch an image · 获取页面参考图 |
-| `get_screen_spec` | `{"source_id":"<source_id>","engine":"unity","format":"json"}` | Read a Unity spec · 读取 Unity 界面规格 |
+| `get_screen_spec` | `{"source_id":"<source_id>","engine":"unity","format":"json","prefer_positioned":true}` | Prefer a Unity spec with coordinates · 优先读取有坐标的 Unity 规格 |
 | `get_game_style` | `{"game":"<full game name>"}` | Inspect visual style · 查看风格参数 |
 | `get_game_flow` | `{"game":"<full game name>"}` | Trace screen transitions · 分析页面跳转 |
 | `plan_ui_kit` | `{"goal":"Make Retry the main action on a portrait results screen.","format":"card"}` | Plan one screen · 规划单个界面 |
@@ -68,3 +68,17 @@ These calls can consume credits. The sample script never runs them automatically
 For a screen breakdown, choose a `search_archived_screens` result and pass its `source_id` unchanged to `get_screen_spec`. Call `get_screen_image` separately if you need the image. Preserve the game name and screen ID when citing references. Label converted specs and design suggestions separately from observed details.
 
 拆解界面时，先从 `search_archived_screens` 选中一条结果，把 `source_id` 原样传给 `get_screen_spec`。需要原图时再调用 `get_screen_image`。引用时保留游戏名与页面编号，区分画面观察、工具转换的规格和自己的设计建议。
+
+## 4. Pass UI references to a model · 将参考图交给绘制模型
+
+Save one full `plan_game_design` or `plan_ui_kit` result with `content` and `structuredContent`. Run locally with Python 3.11+. No network or token is needed.
+
+将上述任一工具的单次完整返回保存为 `plan.json`，保留图片块和结构化字段。在仓库根目录执行以下离线命令，输出目录必须是新目录。
+
+```sh
+python examples/export_ui.py plan.json ui-refs
+```
+
+Give the authorized vision model **`ui-refs/ui.json` and the actual image files** together. Each screen points to its own image by filename. Ask it to open the image, describe one visible detail, redraw original controls and compare a running frame. Keep the original response private. Exit 0 means every screen has a matching image, 2 means inspect missing screens, and 1 means export failed. Matching bytes alone cannot establish visual review.
+
+将 **`ui.json` 与同目录图片** 一起交给获准使用的视觉模型，保留原始返回在本地。脚本按 `image_number` 从 1 开始只数图片块，校验 `preview_sha256` 后导出。退出码 0 表示每屏配图成功，2 表示部分或全部缺图，1 表示导出失败。请模型逐屏打开对应文件，记录一处可见细节、原创改法和实机对照。局部参考只借空间关系，未看图的页面标为未核验。

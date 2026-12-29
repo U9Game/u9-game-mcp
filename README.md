@@ -38,7 +38,19 @@ UTen is a hosted MCP server. **No clone or local deployment is required.** The w
 
 [Codex](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#codex) · [Cursor](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#cursor) · [Claude Code](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#claude) · [WorkBuddy](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#workbuddy) · [Google Antigravity](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#antigravity) · [Other MCP clients](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#generic)
 
-### One prompt to install and check your project
+### Use MCP on its own
+
+The local Skill is optional. [Connect the server](#manual-mcp-setup) at `https://game.uten.cn/mcp` over Streamable HTTP, approve OAuth in your browser and try this free check. It works without a ZIP or project rules.
+
+```text
+Use only UTen MCP. Call list_skills(query="game feel", limit=3), then get_skill(name=...) with the best matching name from the result. Give me one way to make late jumps more forgiving. Skip installation and paid tools.
+```
+
+For a game plan, use `plan_game_design`. For a single screen, use `plan_ui_kit`. Standard tool charges apply. Try this with the connected MCP server.
+
+> Use UTen MCP only. Call plan_game_design for a portrait browser game. Drag a basket left or right to catch raindrops. Three misses end the run. Show loading, the opening scene, the first catch, a second decision without hints and a quick retry. Inspect each screen reference and identify gaps. Deliver the plan and wait for approval.
+
+### Optional setup with the official Skill and project rule
 
 Open your game project and paste the following prompt into your AI client. For a client-specific version, use the links above. UTen uses OAuth in your browser. If you already have a connection, the prompt checks the version and adds the project rule without duplicating it.
 
@@ -48,10 +60,10 @@ Set up UTen Game MCP, the official Skill and the short project rule in this game
 1. Connect UTen-Game-MCP via Streamable HTTP at https://game.uten.cn/mcp
 Reuse an existing connection by URL (including "uten"). Do not replace a conflicting entry. Let me approve OAuth in the browser. Never ask for credentials in chat.
 
-2. Use uten-game-dev v1.1.1. Reuse an identical version. If missing or outdated, download
-https://game.uten.cn/assets/uten-game-dev-v1.1.1.zip
+2. Use uten-game-dev v1.2.0. Reuse an identical version. If missing or outdated, download
+https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.2.0.zip
 Verify SHA-256 before extraction. Reject mismatches.
-3d0ff4f5564191aa2140353726fc4d1e883313469bb9b31bd22136e09cb0abeb
+26e1ad54bf9f2e3096ae40b37747b1971dfa2d5e7c2ce47eac74d49b59573f62
 Install only uten-game-dev/SKILL.md and uten-game-dev/agents/openai.yaml under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
 
 3. After verifying the Skill, merge this block once into AGENTS.md at the project root. For Claude Code use CLAUDE.md and change .agents/ to .claude/ in the path. For other importers use the installed Skill name in supported project instructions. Create the file if missing. Preserve unrelated rules, skip an identical block, and ask before resolving a conflict. Never change global instructions.
@@ -68,9 +80,11 @@ For video game development tasks, including research, design, planning, art dire
 
 ## Official game development Skill
 
+**New in v1.2.0** · Each screen uses its matching reference image and layout regions when available. For a new game, the agent checks loading, the opening scene, the guided first move, the next decision without help, results, replay and resume. If you pass a plan to another model, [export the reference images using step 4](examples/README.md) with the screen instructions. A text summary alone leaves the visual match unverified.
+
 For a development report, use the original exported HTML. The handoff checks that the file you see matches the report receipt and revision. An unchecked draft does not authorize implementation.
 
-[Download v1.1.1](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.1.1.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#skills)
+[Download v1.2.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.2.0.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#skills)
 
 For a new game, review the supplied references and all key screens in one overview. After approval, try licensed assets first and batch the remaining artwork across screens. Check actual gameplay frames and illustrated controls before reporting a finished UI. For 3D games, plan texture, lighting and VFX needs alongside real model and material checks.
 
