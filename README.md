@@ -3,8 +3,8 @@
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp;
   <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en">Website</a> &nbsp; · &nbsp;
-  <a href="https://game.uten.cn/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en"><strong>Connect your AI client</strong></a> &nbsp; · &nbsp;
-  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en#demo">▶ Watch the 30-second demo</a>
+  <a href="https://game.uten.cn/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en"><strong>Connect MCP</strong></a> &nbsp; · &nbsp;
+  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en#demo">▶ 30s demo</a>
 </p>
 
 <p align="center">
@@ -15,10 +15,10 @@
     </picture>
   </a>
   <br>
-  <sub>Chinese audio and on-screen captions · <a href="docs/uten-mcp-demo.mp4?raw=true">Download the video (MP4, 1080p)</a> · <a href="docs/uten-mcp-demo.en.srt?raw=true">English subtitles (SRT)</a></sub>
+  <sub>Chinese audio and captions · <a href="docs/uten-mcp-demo.mp4?raw=true">Download MP4 (1080p)</a> · <a href="docs/uten-mcp-demo.en.srt?raw=true">English subtitles (SRT)</a></sub>
 </p>
 
-<p align="center"><strong>10,000+</strong> games in the catalog · <strong>100+</strong> game development skills · Guides for <strong>9</strong> engines</p>
+<p align="center"><strong>10,000+</strong> games · <strong>100+</strong> development skills · Guides for <strong>9</strong> engines</p>
 
 [UTen](https://game.uten.cn/?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en) brings game UI references, design specs and development guides into Codex, Cursor and Claude Code through the Model Context Protocol (MCP). Ask your AI to compare three racing games’ results screens, then turn the best ideas into a Unity component list and tests for an interrupted reward claim.
 
@@ -27,7 +27,7 @@
 | Race results | Combat HUD | In-game shop |
 | :---: | :---: | :---: |
 | ![Rank, finish time and rewards on a rally results screen](docs/scenario-race.webp) | ![Health and abilities along the edges of a battle scene](docs/scenario-hud.webp) | ![Currency balances above a row of crystal packs](docs/scenario-shop.webp) |
-| The player finished second but set a personal best. Where should the new record go? | How can a low-health warning stand out without covering the action? | How can a player top up and return to the same item? |
+| How do you celebrate a personal best in second place? | How can low health stand out without hiding the action? | How can players top up without losing their selection? |
 
 These are AI-generated UI examples from UTen. Select an image to enlarge it or [explore the annotated screens on UTen →](https://game.uten.cn/?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#scenarios)
 
