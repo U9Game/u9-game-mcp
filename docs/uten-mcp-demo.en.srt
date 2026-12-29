@@ -1,0 +1,36 @@
+1
+00:00:00,320 --> 00:00:03,341
+UTen MCP helps your AI understand games.
+
+2
+00:00:03,570 --> 00:00:06,702
+Search nearly 10,000 games
+for design ideas with a single prompt.
+
+3
+00:00:07,070 --> 00:00:09,554
+Compare screens from different games
+to see how their interfaces differ.
+
+4
+00:00:10,070 --> 00:00:12,508
+Break down layouts, colors and interactions.
+
+5
+00:00:13,070 --> 00:00:16,202
+Replay animations and explore
+artwork and sound effects.
+
+6
+00:00:17,070 --> 00:00:21,656
+Over 100 skills cover game design,
+development and playtesting.
+
+7
+00:00:22,070 --> 00:00:25,258
+Turn one request into a plan
+for building your game UI.
+
+8
+00:00:25,570 --> 00:00:28,906
+Connect UTen MCP to your AI client today.

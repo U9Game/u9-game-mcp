@@ -1,4 +1,4 @@
-# Only the public client examples and guides belong in this repository.
+# Only public client examples, guides and the approved website media belong here.
 *
 !/.gitignore
 !/README.md
@@ -6,6 +6,13 @@
 !/README.zh-CN.md
 !/docs/
 !/docs/uten-mcp-demo.webp
+!/docs/uten-mcp-demo.mp4
+!/docs/uten-mcp-demo.en.srt
+!/docs/uten-preview.webp
+!/docs/scenario-race.webp
+!/docs/scenario-hud.webp
+!/docs/scenario-shop.webp
+!/docs/finish-line.webp
 !/clients/
 !/clients/codex.toml
 !/clients/cursor.json

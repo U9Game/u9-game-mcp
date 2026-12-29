@@ -1,36 +1,35 @@
-<p align="center"><strong>简体中文</strong> · <a href="README.md">English</a></p>
-
 <h1 align="center">UTen Game MCP · 幼狮游戏开发助手</h1>
 
-<p align="center"><strong>10,000+ 款游戏 · 100+ 项行业 Skills · 9 大引擎开发指南</strong></p>
-
 <p align="center">
-  <a href="https://game.uten.cn/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp"><strong>立即接入</strong></a> ·
-  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp#demo">看 30 秒演示</a> ·
-  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp#scenarios">看界面拆解</a> ·
-  <a href="https://game.uten.cn/pricing?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp#features">功能与积分</a> ·
-  <a href="examples/README.md">开发者示例</a>
+  <a href="README.md">English</a> · <strong>简体中文</strong> &nbsp; · &nbsp;
+  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp">官网</a> &nbsp; · &nbsp;
+  <a href="https://game.uten.cn/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp"><strong>立即接入</strong></a> &nbsp; · &nbsp;
+  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp#demo">▶ 观看 30 秒演示</a>
 </p>
 
-[UTen 幼狮](https://game.uten.cn/?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp) 让你在 Codex、Cursor、Claude Code 等 AI 客户端里查游戏参考、做策划、拆界面、找素材。通过远程 MCP（Model Context Protocol）接入后，你可以在同一段对话里对比三款游戏的结算页，再让 AI 把选定的设计写成 Unity 组件清单和试玩用例。
-
 <p align="center">
-  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp#demo"><img src="docs/uten-mcp-demo.webp" width="640" alt="观看 UTen Game MCP 30 秒功能演示，了解游戏检索、界面对比、动效素材和开发技能"></a>
+  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp#demo">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/uten-mcp-demo.webp">
+      <img src="docs/uten-preview.webp" width="768" alt="UTen MCP 功能预览，展示跨游戏界面对比、装备面板拆解与动效。点击前往官网观看完整演示。">
+    </picture>
+  </a>
+  <br>
+  <sub>中文配音及画面字幕 · <a href="docs/uten-mcp-demo.mp4?raw=true">下载原片 (MP4, 1080p)</a> · <a href="docs/uten-mcp-demo.en.srt?raw=true">英文字幕 (SRT)</a></sub>
 </p>
 
-## UTen 里有什么
+<p align="center"><strong>10,000+</strong> 款游戏 · <strong>100+</strong> 项行业技能 · <strong>9</strong> 大引擎开发指南</p>
 
-| 产品能力 | 你可以用它做什么 | 常用工具 |
-| --- | --- | --- |
-| **游戏与界面参考库** | 按品类、平台和横竖屏找游戏，比较战斗 HUD、商城、背包、关卡结算等页面，保留出处和页面编号 | `search_archived_games` · `search_archived_screens` |
-| **截图与设计规格** | 对照参考图查看组件层级、颜色、字号、间距和九宫格参数，按需读取 Web、Cocos 或 Unity 规格 | `get_screen_image` · `get_screen_spec` |
-| **风格与交互分析** | 找出多页共用的控件，梳理按钮状态和页面跳转，比较同类游戏的布局规律 | `get_game_style` · `get_game_flow` · `get_pattern_summary` |
-| **单页 UI 设计** | 把“购买失败后保留已选商品”写成具体的弹窗层级、按钮反馈、重试流程和验收条件 | `plan_ui_kit` |
-| **整款游戏策划** | 从一句创意开始，梳理核心操作、首局节奏、逐屏参考、关卡目标和资产清单，确认方案后再推进开发 | `plan_game_design` |
-| **动效与素材库** | 回看奖励到账、菜单展开等动效，查找图标、精灵、特效和音效，核对来源与许可 | `search_animations` · `list_assets` · `get_asset` |
-| **行业 Skills 与引擎指南** | 查找游戏手感、关卡设计、性能优化和试玩验收方法，结合引擎文档与示例确定实现步骤 | `list_skills` · `get_skill` · `get_game_development_context` |
+[UTen 幼狮](https://game.uten.cn/?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp) 通过模型上下文协议（MCP）把游戏界面参考、设计规格和开发指南带进 Codex、Cursor 和 Claude Code。你可以先让 AI 比较三款赛车游戏的结算页，再让它为你的游戏列出 Unity 组件和断网领奖的测试用例。
 
-引擎指南涵盖 **Unity、Unreal Engine、Cocos Creator、Godot、LayaAir、GameMaker、Defold、Phaser、Construct 3**。游戏数量指目录规模，各款游戏可用的截图、动效和设计规格不同。可用 `get_catalog` 查看当前可查的界面分类和数量。
+## 用三张图试试界面拆解
+
+| 赛车结算 | 战斗 HUD | 游戏商城 |
+| :---: | :---: | :---: |
+| ![赛车结算页右侧依次列出名次、用时和奖励](docs/scenario-race.webp) | ![战场中央留空，生命值在左下角，技能在底部](docs/scenario-hud.webp) | ![上方显示余额，下方按档位展示水晶商品卡](docs/scenario-shop.webp) |
+| 玩家拿了第二名，却刷新了个人纪录。新纪录放在哪最醒目？ | 不遮挡战场中央，怎样提醒玩家血量过低？ | 余额不足时，怎样让玩家充值后回到刚才选中的商品？ |
+
+以上是 UTen 的 AI 界面示例。点击图片可放大，或[到官网逐项查看布局标注 →](https://game.uten.cn/?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#scenarios)
 
 ## 快速接入
 
@@ -100,6 +99,8 @@ claude mcp add --transport http UTen-Game-MCP https://game.uten.cn/mcp
 
 ## 用一个赛车结算页试试
 
+![红色赛车驶向雪山赛道的终点旗](docs/finish-line.webp)
+
 **玩家刚打破个人纪录，领奖时却断网了。** 怎样让他既看清新成绩，又知道奖励有没有到账？下面三条提示词可以在同一段对话里依次使用。检索和设计规划会用到积分。
 
 **第一步 · 找同类游戏的做法**
@@ -147,6 +148,20 @@ claude mcp add --transport http UTen-Game-MCP https://game.uten.cn/mcp
 第一关 60 秒内要把光束对准救援船。讲清第一次触碰、成功反馈和失败后怎样重试。
 先给文字草案和开发顺序，等我确认后再制作。
 ```
+
+## UTen 里有什么
+
+| 产品能力 | 你可以用它做什么 | 常用工具 |
+| --- | --- | --- |
+| **游戏与界面参考库** | 按品类、平台和横竖屏找游戏，比较战斗 HUD、商城、背包、关卡结算等页面，保留出处和页面编号 | `search_archived_games` · `search_archived_screens` |
+| **截图与设计规格** | 对照参考图查看组件层级、颜色、字号、间距和九宫格参数，按需读取 Web、Cocos 或 Unity 规格 | `get_screen_image` · `get_screen_spec` |
+| **风格与交互分析** | 找出多页共用的控件，梳理按钮状态和页面跳转，比较同类游戏的布局规律 | `get_game_style` · `get_game_flow` · `get_pattern_summary` |
+| **单页 UI 设计** | 把“购买失败后保留已选商品”写成具体的弹窗层级、按钮反馈、重试流程和验收条件 | `plan_ui_kit` |
+| **整款游戏策划** | 从一句创意开始，梳理核心操作、首局节奏、逐屏参考、关卡目标和资产清单，确认方案后再推进开发 | `plan_game_design` |
+| **动效与素材库** | 回看奖励到账、菜单展开等动效，查找图标、精灵、特效和音效，核对来源与许可 | `search_animations` · `list_assets` · `get_asset` |
+| **行业 Skills 与引擎指南** | 查找游戏手感、关卡设计、性能优化和试玩验收方法，结合引擎文档与示例确定实现步骤 | `list_skills` · `get_skill` · `get_game_development_context` |
+
+引擎指南涵盖 **Unity、Unreal Engine、Cocos Creator、Godot、LayaAir、GameMaker、Defold、Phaser、Construct 3**。游戏数量指目录规模，各款游戏可用的截图、动效和设计规格不同。可用 `get_catalog` 查看当前可查的界面分类和数量。
 
 ## 积分、接口与常见问题
 

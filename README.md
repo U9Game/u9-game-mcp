@@ -1,38 +1,35 @@
-<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
-
 <h1 align="center">UTen Game MCP</h1>
 
-<p align="center"><strong>10,000+ games in the catalog · 100+ game development skills · Guides for 9 engines</strong></p>
-
 <p align="center">
-  <a href="https://game.uten.cn/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en"><strong>Connect your AI client</strong></a> ·
-  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en#demo">Watch the 30-second demo</a> ·
-  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en#scenarios">Explore UI breakdowns</a> ·
-  <a href="https://game.uten.cn/pricing?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en#features">Pricing</a> ·
-  <a href="examples/README.md">Python examples</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp;
+  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en">Website</a> &nbsp; · &nbsp;
+  <a href="https://game.uten.cn/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en"><strong>Connect your AI client</strong></a> &nbsp; · &nbsp;
+  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en#demo">▶ Watch the 30-second demo</a>
 </p>
 
-[UTen](https://game.uten.cn/?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en) brings game UI references, design specs, and development guides into Codex, Cursor, Claude Code, and other AI clients through the Model Context Protocol (MCP).
-
-Ask how three racing games present a personal best. Pick a layout, then ask your AI to turn it into a Unity component hierarchy and test cases for a dropped connection during reward collection. You can do it all in one conversation.
-
 <p align="center">
-  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en#demo"><img src="docs/uten-mcp-demo.webp" width="640" alt="Watch the UTen Game MCP product tour in Chinese, covering game search, UI comparisons, motion references, and development skills"></a>
+  <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en#demo">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/uten-mcp-demo.webp">
+      <img src="docs/uten-preview.webp" width="768" alt="UTen MCP preview showing side-by-side game interfaces, an equipment panel and an animated gem. Open the full demo on UTen.">
+    </picture>
+  </a>
+  <br>
+  <sub>Chinese audio and on-screen captions · <a href="docs/uten-mcp-demo.mp4?raw=true">Download the video (MP4, 1080p)</a> · <a href="docs/uten-mcp-demo.en.srt?raw=true">English subtitles (SRT)</a></sub>
 </p>
 
-## What you can build with UTen
+<p align="center"><strong>10,000+</strong> games in the catalog · <strong>100+</strong> game development skills · Guides for <strong>9</strong> engines</p>
 
-| Capability | What you can ask for | Example tools |
-| --- | --- | --- |
-| **Game and UI reference library** | Find games by genre, platform, or orientation. Compare combat HUDs, shops, inventories, and results screens with source IDs. | `search_archived_games` · `search_archived_screens` |
-| **Screenshots and design specs** | Inspect component trees, colors, typography, spacing, and nine-slice margins. Request available specs for Web, Cocos, or Unity. | `get_screen_image` · `get_screen_spec` |
-| **Style and interaction analysis** | Identify shared components, trace likely transitions between screens, and compare layout patterns across games. | `get_game_style` · `get_game_flow` · `get_pattern_summary` |
-| **UI planning** | Turn a requirement like “keep the selected item after a failed purchase” into dialog states, button feedback, retry behavior, and acceptance tests. | `plan_ui_kit` |
-| **Game design and production** | Develop a concept into a first playable loop, level goals, screen references, an asset list, and an implementation plan for review. | `plan_game_design` |
-| **Motion and assets** | Study how rewards appear or menus open. Find icons, sprites, effects, and sounds with source and license details. | `search_animations` · `list_assets` · `get_asset` |
-| **Skills and engine guides** | Get practical guidance on game feel, level design, optimization, and playtesting, with engine documentation and examples. | `list_skills` · `get_skill` · `get_game_development_context` |
+[UTen](https://game.uten.cn/?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en) brings game UI references, design specs and development guides into Codex, Cursor and Claude Code through the Model Context Protocol (MCP). Ask your AI to compare three racing games’ results screens, then turn the best ideas into a Unity component list and tests for an interrupted reward claim.
 
-Engine guides cover **Unity, Unreal Engine, Cocos Creator, Godot, LayaAir, GameMaker, Defold, Phaser, and Construct 3**. Screenshot, motion, and spec availability varies by title. Use `get_catalog` to see which screen categories are currently available and how many results each contains.
+## Explore three game interfaces
+
+| Race results | Combat HUD | In-game shop |
+| :---: | :---: | :---: |
+| ![Rank, finish time and rewards on a rally results screen](docs/scenario-race.webp) | ![Health and abilities along the edges of a battle scene](docs/scenario-hud.webp) | ![Currency balances above a row of crystal packs](docs/scenario-shop.webp) |
+| The player finished second but set a personal best. Where should the new record go? | How can a low-health warning stand out without covering the action? | How can a player top up and return to the same item? |
+
+These are AI-generated UI examples from UTen. Select an image to enlarge it or [explore the annotated screens on UTen →](https://game.uten.cn/?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#scenarios)
 
 ## Connect your AI client
 
@@ -102,6 +99,8 @@ Open `/mcp` in Claude Code and select the server to authenticate. For team setti
 
 ## Walkthrough · Design a race results screen
 
+![A red rally car approaching the checkered flag on a mountain road](docs/finish-line.webp)
+
 **A player sets a personal best, then goes offline while claiming a reward.** How do you celebrate the record and make it clear whether the reward arrived? Try these prompts in the same conversation. Screen search and UI planning use credits.
 
 **1. Compare existing games**
@@ -153,6 +152,20 @@ In the first 60 seconds, the player must aim the beam at a rescue boat during a 
 Describe the first tap, success feedback, and how to recover from a mistake.
 Keep the draft in chat and wait for my approval before building anything.
 ```
+
+## What you can build with UTen
+
+| Capability | What you can ask for | Example tools |
+| --- | --- | --- |
+| **Game and UI reference library** | Find games by genre, platform, or orientation. Compare combat HUDs, shops, inventories, and results screens with source IDs. | `search_archived_games` · `search_archived_screens` |
+| **Screenshots and design specs** | Inspect component trees, colors, typography, spacing, and nine-slice margins. Request available specs for Web, Cocos, or Unity. | `get_screen_image` · `get_screen_spec` |
+| **Style and interaction analysis** | Identify shared components, trace likely transitions between screens, and compare layout patterns across games. | `get_game_style` · `get_game_flow` · `get_pattern_summary` |
+| **UI planning** | Turn a requirement like “keep the selected item after a failed purchase” into dialog states, button feedback, retry behavior, and acceptance tests. | `plan_ui_kit` |
+| **Game design and production** | Develop a concept into a first playable loop, level goals, screen references, an asset list, and an implementation plan for review. | `plan_game_design` |
+| **Motion and assets** | Study how rewards appear or menus open. Find icons, sprites, effects, and sounds with source and license details. | `search_animations` · `list_assets` · `get_asset` |
+| **Skills and engine guides** | Get practical guidance on game feel, level design, optimization, and playtesting, with engine documentation and examples. | `list_skills` · `get_skill` · `get_game_development_context` |
+
+Engine guides cover **Unity, Unreal Engine, Cocos Creator, Godot, LayaAir, GameMaker, Defold, Phaser, and Construct 3**. Screenshot, motion, and spec availability varies by title. Use `get_catalog` to see which screen categories are currently available and how many results each contains.
 
 ## Usage and troubleshooting
 
