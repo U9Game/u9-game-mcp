@@ -3,7 +3,7 @@
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp;
   <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en">Website</a> &nbsp; · &nbsp;
-  <a href="https://game.uten.cn/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en"><strong>Connect MCP</strong></a> &nbsp; · &nbsp;
+  <a href="https://game.uten.cn/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en"><strong>Install MCP + Skill</strong></a> &nbsp; · &nbsp;
   <a href="#official-game-development-skill"><strong>Get the Skill</strong></a> &nbsp; · &nbsp;
   <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp_en#demo">▶ 30s demo</a>
 </p>
@@ -38,20 +38,49 @@ UTen is a hosted MCP server. **No clone or local deployment is required.** The w
 
 [Codex](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#codex) · [Cursor](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#cursor) · [Claude Code](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#claude) · [WorkBuddy](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#workbuddy) · [Google Antigravity](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#antigravity) · [Other MCP clients](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#generic)
 
-1. Select your client above and copy the English setup prompt from the [installation page](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en) into your AI chat. If the endpoint is already configured, use the existing entry.
-2. Sign in to UTen in your browser. Verify the account and client, then select **允许连接** (Allow connection).
-3. Start a new chat and try the free request below. A response from `list_skills` confirms the connection.
+### One prompt to connect MCP, install the Skill and run a free check
+
+Open your game project. Copy the prompt below or choose a client above for a tailored version. When prompted, sign in to UTen in your browser and select **允许连接** (Allow connection). Existing users can paste the same prompt to add a missing Skill or check their setup.
 
 ```text
-Use only UTen's list_skills to find up to three skills about game feel.
-For each one, tell me what problem it helps solve in a single sentence.
+Set up UTen Game MCP and the official uten-game-dev Skill in this project.
+Then automatically run the free check in step 3.
+
+1. Connect UTen-Game-MCP via Streamable HTTP at https://game.uten.cn/mcp
+Reuse an entry with this URL, even if called uten. Never overwrite a conflicting entry.
+Let me approve OAuth in my browser. Never ask for credentials in chat.
+If already connected, continue with step 2.
+
+2. Reuse an existing uten-game-dev without overwriting it. If missing, download
+https://game.uten.cn/assets/uten-game-dev-v1.0.0.zip
+Verify SHA-256 before installing. Reject mismatches.
+5fc5c5eca034e978e670735fbf1a597e036e60c2960fad65e5eea47ebc20020d
+Only install uten-game-dev/SKILL.md and uten-game-dev/agents/openai.yaml.
+For Codex, Cursor or Antigravity, put the folder under .agents/skills/ in the project.
+For Claude Code use .claude/skills/. For WorkBuddy import the ZIP in Skills.
+For other clients use their supported Skill importer. Do not guess paths.
+Refresh Skill and MCP discovery if supported.
+
+3. Verify the client can load the local uten-game-dev Skill and use it if available.
+Even if Skill installation is unsupported, test UTen MCP now. Only use the two free tools.
+Call list_skills(query="game feel", limit=3), then get_skill(name=...) with the exact
+name of the best returned match. Require real, nonempty instructions. No paid tools.
+Report MCP connection, local Skill detection and each call separately. Include the
+returned skill name and one tip from the text. Mark blocked steps unverified.
+If a fresh chat is required, give me step 3 to resume without reinstalling.
 ```
+
+**Check the result.** Look for a recognized local `uten-game-dev` Skill and two successful calls with a returned skill such as `game-feel`. A connected server alone only confirms MCP access. The check uses zero UTen credits.
 
 ## Official game development Skill
 
 [Download v1.0.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.0.0.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#skills)
 
 **“Show me three results screens”** starts a reference search. **“Redesign my results screen”** asks for a layout. The optional `uten-game-dev` Skill helps your agent tell these requests apart and use the right tools on your connected UTen MCP server.
+
+### Manual installation if needed
+
+Skip this section if the automated check passed.
 
 1. Connect and sign in above. Extract the ZIP or copy the [uten-game-dev folder](skills/uten-game-dev) from this repository.
 2. Place that folder under the skills directory in your game project. Keep `agents/openai.yaml` beside the Skill in its original subfolder.
@@ -62,11 +91,17 @@ For each one, tell me what problem it helps solve in a single sentence.
 | [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/uten-game-dev/SKILL.md` | `$uten-game-dev` |
 | [Cursor](https://cursor.com/docs/context/skills) | `.agents/skills/uten-game-dev/SKILL.md` | Select `uten-game-dev` in the agent |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/uten-game-dev/SKILL.md` | `/uten-game-dev` |
+| [Antigravity](https://antigravity.google/docs/skills/) | `.agents/skills/uten-game-dev/SKILL.md` | Select `uten-game-dev` |
+| [WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | Import the ZIP via Skills → Add Skill → Upload Skill | Select `uten-game-dev` |
+
+### Run the free check again after restarting
 
 ```text
-Use uten-game-dev. Only use UTen's free list_skills and get_skill tools.
-Find and read a skill about game feel. Name the skill you read, then suggest
-two ways to make jumps feel more responsive and a playtest for each.
+Check if the client can load the local uten-game-dev Skill. Use it if available.
+Test UTen MCP even if the Skill is missing. Only call list_skills(query="game feel", limit=3)
+and get_skill(name=...) with the best returned name. Check for nonempty content.
+Report MCP status, Skill detection and both calls, the returned name and one tip.
+Flag anything unverified. No paid tools or installation.
 ```
 
 Check the tool history for **both** calls and a returned name such as `game-feel`. If the agent skips UTen, select the Skill explicitly and check that MCP is signed in. Clients without Skill support can use the [project rules](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#install-setup).

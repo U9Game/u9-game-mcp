@@ -3,7 +3,7 @@
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong> &nbsp; · &nbsp;
   <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp">官网</a> &nbsp; · &nbsp;
-  <a href="https://game.uten.cn/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp"><strong>立即接入</strong></a> &nbsp; · &nbsp;
+  <a href="https://game.uten.cn/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp"><strong>安装 MCP + Skill</strong></a> &nbsp; · &nbsp;
   <a href="#官方游戏开发-skill"><strong>下载官方 Skill</strong></a> &nbsp; · &nbsp;
   <a href="https://game.uten.cn/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=uten_game_mcp#demo">▶ 观看 30 秒演示</a>
 </p>
@@ -38,20 +38,45 @@
 
 [Codex](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#codex) · [Cursor](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#cursor) · [Claude Code](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#claude) · [WorkBuddy](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#workbuddy) · [Google Antigravity](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#antigravity) · [其他 MCP 客户端](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#generic)
 
-1. 在[安装页](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp)复制对应的安装提示词，发给 AI。已有相同地址的服务时，直接选择它。
-2. 在浏览器用中国大陆手机号和短信验证码登录 UTen，核对账号和客户端，点击「允许连接」。
-3. 回到客户端新开对话，发送下面的免费查询。看到技能名称和简介，就可以开始使用了。
+### 一条提示词，连接 MCP、安装官方 Skill 并自动免费自检
+
+打开游戏项目，把下方提示词复制给 AI，或点击上方客户端名称获取专用版本。需要登录时，在浏览器用中国大陆手机号和短信验证码登录 UTen，核对账号后点击「允许连接」。已连接的用户也可以直接发送，补装或检查 Skill。
 
 ```text
-只用 UTen 的 list_skills 查找“游戏手感”相关技能，最多列出 3 项。
-每项用一句话说明它能帮我解决什么问题。
+请在当前项目中连接 UTen Game MCP，安装官方 uten-game-dev Skill，完成后自动执行第 3 步免费自检。
+
+1. 通过 Streamable HTTP 连接 UTen-Game-MCP，地址为 https://game.uten.cn/mcp
+已有相同地址的服务（包括旧名 uten）就复用，不覆盖同名不同地址的配置。
+由我在浏览器里确认 OAuth 授权，不要在聊天中索要密码或令牌。已连接就直接继续第 2 步。
+
+2. 已安装 uten-game-dev 就复用，不覆盖已有文件。缺少时下载官方安装包
+https://game.uten.cn/assets/uten-game-dev-v1.0.0.zip
+安装前核对 SHA-256，不一致就停止安装并报告。
+5fc5c5eca034e978e670735fbf1a597e036e60c2960fad65e5eea47ebc20020d
+仅安装包内的 uten-game-dev/SKILL.md 和 uten-game-dev/agents/openai.yaml。
+Codex、Cursor、Antigravity 把文件夹放入项目的 .agents/skills/ 下。
+Claude Code 放入 .claude/skills/ 下。WorkBuddy 通过技能页导入 ZIP。
+其他客户端使用其支持的技能导入方式，不猜测路径。支持刷新时，刷新 Skill 和 MCP 工具列表。
+
+3. 检查客户端能否识别并加载本地 uten-game-dev，能用就启用它。
+即使不支持 Skill，也要单独测试 UTen MCP。只用以下两个免费工具，不调用付费工具。
+先调用 list_skills(query="game feel", limit=3)，再把最匹配的真实返回名称传给 get_skill(name=...)。
+确认读到了非空的技能正文。分别报告 MCP 连接、本地 Skill 识别和两次工具调用的结果，
+给出实际技能名和正文中的一条建议。未验证的项目要明确标出。
+如果必须重启或新开对话，请给我第 3 步的续测指令，无需重新安装。
 ```
+
+**怎样算成功？** 除了 MCP 已连接，还要看到本地 `uten-game-dev` 已识别，两次工具调用都成功，并返回实际读取的技能名，例如 `game-feel`。这次自检不消耗 UTen 积分。
 
 ## 官方游戏开发 Skill
 
 [下载 v1.0.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.0.0.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#skills)
 
 **“找三张结算页参考”** 会先查询归档，**“帮我改结算页”** 则需要一份布局方案。安装 `uten-game-dev` 后，AI 可以根据你的需求选择已连接的 UTen MCP 工具。
+
+### 需要手动安装时
+
+自动安装并自检成功后，跳过此节即可。
 
 1. 按上方说明连接并登录 MCP。解压下载包，或直接复制仓库里的 [uten-game-dev 文件夹](skills/uten-game-dev)。
 2. 把整个文件夹放进游戏项目对应的技能目录，保留其中的 `agents/openai.yaml`。
@@ -62,10 +87,16 @@
 | [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/uten-game-dev/SKILL.md` | `$uten-game-dev` |
 | [Cursor](https://cursor.com/docs/context/skills) | `.agents/skills/uten-game-dev/SKILL.md` | 在 Agent 中选择 `uten-game-dev` |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/uten-game-dev/SKILL.md` | `/uten-game-dev` |
+| [Antigravity](https://antigravity.google/docs/skills/) | `.agents/skills/uten-game-dev/SKILL.md` | 选择 `uten-game-dev` |
+| [WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | 在「技能 → 添加技能 → 上传技能」导入 ZIP | 选择 `uten-game-dev` |
+
+### 重启后单独免费自检
 
 ```text
-请用 uten-game-dev。只调用 UTen 的免费工具 list_skills 和 get_skill，
-查找并读取 game feel 相关技能。告诉我读了哪一项，再给两条让跳跃更跟手的建议和测试方法。
+检查客户端能否加载本地 uten-game-dev，能用就启用它。即使未识别，也请单独测试 UTen MCP。
+只调用 list_skills(query="game feel", limit=3)，再用实际命中的技能名调用 get_skill(name=...)。
+确认正文非空，分别报告 MCP 连接、Skill 识别、两次调用的结果，给出技能名和一条建议。
+没有验证的项目要明确标出。不要重新安装或调用付费工具。
 ```
 
 检查工具记录里有没有**查找和读取两次调用**，以及实际返回的技能名，例如 `game-feel`。如果 AI 跳过了工具，先手动选中 Skill，再检查 MCP 登录状态。客户端暂不支持 Skill 时，可用[项目规则](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#install-setup)。
