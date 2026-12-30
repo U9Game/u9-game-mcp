@@ -237,9 +237,9 @@ class TestProgress(unittest.TestCase):
             self.assertEqual(draft["tests"][1]["status"], "untested")
             self.progress.unlink()
 
-    def craft(self, management=True):
+    def craft(self, management=True, **options):
         roles = [dict(id="icons", label="物件与按钮"), dict(id="scene", label="可操作场景"), "sound"]
-        self.write({"design_plan": {"world_craft": dict(roles=roles, management=management)}}, "plan.json")
+        self.write({"design_plan": {"world_craft": dict(roles=roles, management=management, **options)}}, "plan.json")
         self.cli("--init")
         template = json.loads(self.progress.read_text(encoding="utf-8"))
         self.assertEqual([r["role"] for r in template["assets"]], ["icons", "scene", "sound"])
@@ -259,6 +259,33 @@ class TestProgress(unittest.TestCase):
                      reason="错位透视的候选无法用于平视场景", file="index.html", usage="左边的水磨坊", evidence="craft-scene")
         sound.update(status="na", reason="指定无声")
         return data
+
+    def test_upgrade_options_need_art_usage_and_actual_panel_capture(self):
+        data = self.craft(item_icons=True)
+        self.assertEqual(json.loads(self.progress.read_text(encoding="utf-8"))["panel_items"], [])
+        self.write(data)
+        self.assertIn("panel_items_reason", self.cli("--check", code=1))
+        data.update(panel_items=[], panel_items_reason="本局只有即时交易，玩家没有可升级的设施")
+        self.write(data)
+        self.assertIn("即时交易", self.cli("--check"))
+        data.update(panel_items=[dict(name="铁匠铺", art="hammer.svg", usage="首行锤头，产量翻倍", screenshot="截图.png"),
+                                 dict(name="水磨坊", art="index.html", usage="次行水轮，磨粉耗时减半", screenshot="截图.png")])
+        self.write(data)
+        report = self.cli("--check")
+        for text in ("升级选项与图标", "铁匠铺", "水磨坊", "磨粉耗时减半"):
+            self.assertIn(text, report)
+        self.assertEqual(report.count("data:image/png;base64,"), 1)
+        data["panel_items"][1].update(art="../fake.png", usage="", screenshot="index.html")
+        self.write(data)
+        report = self.cli("--check", code=1)
+        for text in ("图标或绘制代码", "usage", "截图缺失或格式无效"):
+            self.assertIn(text, report)
+
+    def test_upgrade_options_only_for_enabled_management_plans(self):
+        for args in ({}, dict(management=False, item_icons=True), dict(icons=False, item_icons=True)):
+            self.craft(**args)
+            self.assertNotIn("panel_items", json.loads(self.progress.read_text(encoding="utf-8")))
+            self.progress.unlink()
 
     def test_shared_asset_plan_verified_files_and_explained_rejections(self):
         data = self.craft()

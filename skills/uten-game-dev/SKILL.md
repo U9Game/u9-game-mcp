@@ -2,7 +2,7 @@
 name: uten-game-dev
 description: Game development and game UI via UTen. Use for game ideas, first levels, prototypes, game design documents, production schedules, rebuilding supplied games, game screen comparisons, HUD/shop/results layouts, game typography and buttons, player flows, animation timelines, game feel, engine behavior, game art prompts, sprite licenses and build review. 新游戏开发、复刻游戏、游戏 UI 参考、完整游戏、逐关解锁、开发进度报告、自动试玩、游戏标题字和按钮、游戏手感、做小游戏、一句话试玩、素材自由发挥、同题游戏对比、玩法设计、首关、项目排期、开发计划报告、复刻与还原、手游界面参考、商城、结算、交互动效、操作手感、引擎实现、素材授权、角色与图标提示词、2D 图集质检、动作导出、视频提帧、地形碰撞与验收。Use even when UTen is unnamed. Exclude unrelated software, commerce and enterprise UI.
 metadata:
-  version: "1.6.1"
+  version: "1.6.2"
   author: UTenAI
 ---
 
@@ -48,6 +48,10 @@ For a short brief or a visual revision, choose the opening composition from the 
 - For service acceptance, verify the requested endpoint, current downloaded Skill version and checksum, tool responses, relevant nonempty evidence and visible application separately. Report fixture, local and live runs separately. Never count a local server, blank response, cached example or bundled design board as evidence of live retrieval. Do not silently fall back. Stop a failed live check and report the missing step without claiming a pass.
 
 ## Build the playable world
+
+**Check each choice separately.** When the game offers upgrades, shop items or reward choices, make an inventory of the actual choices before finishing the art. Give each one its own recognizable illustration of the affected object and a distinct silhouette. Show the result at the station after choosing. Repeated text bars or the same coin on every row fail the visual check even if the main HUD is illustrated. Keep each name, effect, cost or tradeoff legible beside its art. Review an unlocked and an unavailable panel at desktop and phone size. For plans requesting item_icons, fill progress.json panel_items with one row per option, including name, art (local file or drawing code), screenshot (real panel capture) and usage (where the art appears and what changes). Explain genuinely absent choices in panel_items_reason.
+
+Treat search as support for the player's design. Use live list_assets for batches of concrete nouns by role, inspect match_guidance and retrieve fitting candidates. Try an alternative term for a gap. Preserve the intended characters, environment, objects and mechanics when no useful file exists. Continue with permitted original or owned artwork immediately after a miss, timeout or poor fit. Document the gap and respect explicit library-only requests.
 
 Use `design_plan.world_craft`, `world_systems` and `material_set` when available. Adapt them to the brief. Keep the art style, assets and mechanics open. Check these decisions while building.
 

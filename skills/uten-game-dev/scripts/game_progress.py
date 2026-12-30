@@ -239,6 +239,8 @@ def baseline(data, plan):
         "gameplay": {k: clean(game.get(k)) for k in ("loop", "success", "failure", "replay")},
         "tasks": tasks, "pages": pages, "levels": stages, "tests": tests,
         "craft": isinstance(craft, dict), "asset_roles": roles,
+        "item_icons": (mapping(craft).get("item_icons") is True and craft.get("management") is True
+                       and craft.get("icons") is not False),
         "candidates": candidates, "library_disabled": materials.get("status") == "disabled",
         "references": list(plan_references(data, plan)),
         "advice": clean(mapping(plan.get("first_look")).get("application_line")),
@@ -298,6 +300,8 @@ def starter(base, root):
         data["assets"] = [dict(id=key, role=key, name=name, origin="", query="", reason="",
                                source="", license="", file="", sha256="", usage="", evidence="")
                           for key, name in base["asset_roles"].items()]
+    if base["item_icons"]:
+        data.update(panel_items=[], panel_items_reason="")
     for key, fields in (("references", dict(image="", observed="", adoption="")),
                         ("assets", dict(license="", file="", usage="", evidence="")), ("knowledge", dict(usage=""))):
         data[key + "_reason"] = ""
@@ -526,6 +530,8 @@ class Report:
         self.import_runs()
         if self.base["craft"]:
             self.check_assets()
+        if self.base["item_icons"]:
+            self.check_panel_items()
         if not self.runtime:
             self.gaps.append("缺少可读取的运行截图")
         for key, label in (("untested", "未测"), ("todo", "待办")):
@@ -534,6 +540,30 @@ class Report:
                 self.gaps.append(label + "需为字符串数组")
             for item in items(value):
                 self.gaps.append(label + " · " + (clean(item) or "补充说明"))
+
+    def check_panel_items(self):
+        supplied = self.progress.get("panel_items", [])
+        entries = self.records["panel_items"] = []
+        if not isinstance(supplied, list) or len(rows(supplied)) != len(supplied):
+            self.gaps.append("panel_items 需要逐项填写升级选项对象")
+        reason = clean(self.progress.get("panel_items_reason"))
+        if not supplied and (len(reason) < 4 or reason.lower() in ("none", "无升级项", "暂无升级")):
+            self.gaps.append("逐项填写 panel_items 的 name、art、screenshot、usage。无升级选项时用 panel_items_reason 说明具体原因")
+        seen = set()
+        for raw in rows(supplied):
+            row = {k: clean(raw.get(k)) if isinstance(raw.get(k), str) else ""
+                   for k in ("name", "art", "screenshot", "usage")}
+            entries.append(row)
+            title = "升级选项 · " + record_name(row)
+            if not row["name"] or row["name"] in seen:
+                self.gaps.append(title + " · 缺少可区分的选项名称 name")
+            seen.add(row["name"])
+            art = local_file(self.root, row["art"])
+            if not art or art == local_file(self.root, row["screenshot"]):
+                self.gaps.append(title + " · art 需指向工程内的图标或绘制代码，不能用面板截图代替")
+            if len(row["usage"]) < 4 or row["usage"] == row["name"]:
+                self.gaps.append(title + " · usage 需说明图标的可见位置和升级效果")
+            self.picture(row)
 
     def check_assets(self):
         planned = self.base["asset_roles"]
@@ -699,6 +729,7 @@ FIELDS = {
                ("source", "来源"), ("license", "授权"), ("file", "工程文件"), ("_file_hash", "文件 SHA-256"),
                ("_source_hash", "原件 SHA-256"), ("_check", "校验依据"), ("usage", "使用位置与处理")),
     "knowledge": (("source", "调用来源"), ("usage", "应用与取舍")),
+    "panel_items": (("art", "图标或绘制代码"), ("usage", "显示位置与升级效果"), ("screenshot", "面板截图")),
     "tests": (("steps", "步骤"), ("original", "计划验收"), ("expected", "预期"), ("actual", "实测"),
               ("run", "采集记录"), ("fix", "返修"), ("retest", "复测编号")),
     "runs": (("viewport", "视口"), ("capture", "采集状态"), ("actions", "操作顺序"), ("errors", "错误与请求"), ("overflow", "画面溢出")),
@@ -789,6 +820,8 @@ def render(report):
                    ("success", "达成条件"), ("failure", "失败条件"), ("replay", "重开")))
     sections = dict(SECTIONS)
     entries = dict(report.records)
+    if base["item_icons"]:
+        sections["panel_items"] = "升级选项与图标"
     if report.runs:
         sections["runs"] = "运行采集"
         entries["runs"] = report.runs
