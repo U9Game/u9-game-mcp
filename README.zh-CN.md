@@ -5,30 +5,30 @@
   <a href="https://mcp.uuu9.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=u9_game_mcp">官网</a> &nbsp; · &nbsp;
   <a href="https://mcp.uuu9.com/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=u9_game_mcp"><strong>安装 MCP + Skill</strong></a> &nbsp; · &nbsp;
   <a href="#官方游戏开发-skill"><strong>下载官方 Skill</strong></a> &nbsp; · &nbsp;
-  <a href="https://mcp.uuu9.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=u9_game_mcp#demo">▶ 观看 30 秒演示</a>
+  <a href="https://mcp.uuu9.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=u9_game_mcp#demo">▶ 44 秒认识 U9</a>
 </p>
 
-[![游久网的橙色赛车驶上海岸赛道。查游戏参考，拆界面细节，整理开发清单。](docs/u9-game-mcp.png)](https://mcp.uuu9.com/?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp)
+[![游久网 · U9 游戏开发 MCP，把游戏开发知识库接入你的 AI 助手。](docs/u9-game-mcp.png)](https://mcp.uuu9.com/?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp)
 
 ```text
 https://mcp.uuu9.com/mcp
 ```
 
-**冲线拿了第二名，却刷新了个人纪录。结算页先显示什么？** 用 [U9 MCP](https://mcp.uuu9.com/?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp) 在 Codex、Cursor 或 Claude Code 里找三款赛车游戏作参考。让 AI 对比名次、用时和奖励的位置，再列出 Unity 组件和断网领奖的验收用例。
+**[U9 MCP](https://mcp.uuu9.com/?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp) 把游戏开发知识库接入你的 AI 助手。** 在 Codex、Cursor 或 Claude Code 里，你可以对比多款游戏的界面布局、查看动效关键帧，查找美术素材和音效。还可以设计玩法和关卡、查阅引擎指南，把方案拆成开发任务和试玩验收用例。
 
-## 30 秒看懂赛车结算页
+## U9 能做什么？
 
-0 秒找参考 · 7 秒拆布局 · 13 秒慢放领奖动效 · 17 秒列开发与测试清单
+0:00 认识 U9 · 0:10 界面与动效 · 0:20 素材与策划 · 0:30 开发与试玩
 
 <p align="center">
   <a href="https://mcp.uuu9.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=u9_game_mcp#demo">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/uten-mcp-demo.webp">
-      <img src="docs/uten-preview.webp" width="768" alt="U9 MCP 演示预览。点击观看赛车结算页拆解，了解怎样检查断网重试会不会重复发奖。">
+      <img src="docs/uten-preview.webp" width="768" alt="点击观看 44 秒 U9 短片，了解跨游戏检索、界面与动效分析、素材查找、游戏策划、开发与试玩。">
     </picture>
   </a>
   <br>
-  <sub>中文配音及画面字幕 · <a href="docs/uten-mcp-demo.mp4?raw=true">下载视频 (MP4, 1080p)</a> · <a href="docs/uten-mcp-demo.en.srt?raw=true">英文字幕 (SRT)</a></sub>
+  <sub>普通话旁白 · 中文画面文字 · 原创电子配乐 · <a href="docs/uten-mcp-demo.mp4?raw=true">下载视频 (MP4, 1080p)</a> · <a href="docs/uten-mcp-demo.en.srt?raw=true">英文字幕 (SRT)</a></sub>
 </p>
 
 ## 四个游戏界面，四个设计问题

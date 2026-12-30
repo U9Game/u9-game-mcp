@@ -5,30 +5,30 @@
   <a href="https://mcp.uuu9.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=u9_game_mcp_en">Website</a> &nbsp; · &nbsp;
   <a href="https://mcp.uuu9.com/install?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=u9_game_mcp_en"><strong>Install MCP + Skill</strong></a> &nbsp; · &nbsp;
   <a href="#official-game-development-skill"><strong>Get the Skill</strong></a> &nbsp; · &nbsp;
-  <a href="https://mcp.uuu9.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=u9_game_mcp_en#demo">▶ 30s demo</a>
+  <a href="https://mcp.uuu9.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=u9_game_mcp_en#demo">▶ Meet U9 in 44 seconds</a>
 </p>
 
-[![U9’s orange race car on a coastal track. Find game references, inspect the UI and create a development checklist.](docs/u9-game-mcp.png)](https://mcp.uuu9.com/?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en)
+[![U9 Game Development MCP connects your AI assistant to a game development knowledge base.](docs/u9-game-mcp.png)](https://mcp.uuu9.com/?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en)
 
 ```text
 https://mcp.uuu9.com/mcp
 ```
 
-**You finish second but set a personal best. What should the results screen show first?** Use [U9 MCP](https://mcp.uuu9.com/?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en) in Codex, Cursor or Claude Code to compare rank, time and reward placement in three racing games. Ask your AI for a Unity component list and a test for an interrupted reward claim.
+**[U9 MCP](https://mcp.uuu9.com/?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en) connects your AI assistant to a game development knowledge base.** In Codex, Cursor or Claude Code, you can compare interfaces across games, inspect animation keyframes and find art and sound effects. Plan mechanics and levels, look up engine guides and turn a design into development tasks and playtest cases.
 
-## Race results in 30 seconds
+## What can U9 do?
 
-0s · Find references &nbsp; 7s · Compare layouts &nbsp; 13s · Replay reward motion &nbsp; 17s · List tasks and tests
+0:00 Meet U9 · 0:10 UI and motion · 0:20 Assets and game design · 0:30 Development and playtesting
 
 <p align="center">
   <a href="https://mcp.uuu9.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=u9_game_mcp_en#demo">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/uten-mcp-demo.webp">
-      <img src="docs/uten-preview.webp" width="768" alt="Watch the U9 MCP race results demo, from comparing layouts to testing a reward claim after a lost connection.">
+      <img src="docs/uten-preview.webp" width="768" alt="Watch the 44-second U9 overview covering game references, UI and motion, assets, design, development and playtesting.">
     </picture>
   </a>
   <br>
-  <sub>Chinese audio and captions · <a href="docs/uten-mcp-demo.mp4?raw=true">Download MP4 (1080p)</a> · <a href="docs/uten-mcp-demo.en.srt?raw=true">English subtitles (SRT)</a></sub>
+  <sub>Mandarin narration · Chinese on-screen text · Original electronic soundtrack · <a href="docs/uten-mcp-demo.mp4?raw=true">Download MP4 (1080p)</a> · <a href="docs/uten-mcp-demo.en.srt?raw=true">English subtitles (SRT)</a></sub>
 </p>
 
 ## Four interface design questions

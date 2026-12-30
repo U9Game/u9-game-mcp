@@ -1,55 +1,51 @@
 1
-00:00:00,230 --> 00:00:01,621
-Over the finish line!
+00:00:00,000 --> 00:00:04,000
+U9 connects your AI assistant to a game development knowledge base.
 
 2
-00:00:01,621 --> 00:00:02,921
-What goes on the results screen?
+00:00:04,000 --> 00:00:07,000
+Search across games in plain language.
 
 3
-00:00:03,600 --> 00:00:04,466
-Use U9 to find results screens
+00:00:07,000 --> 00:00:10,000
+Compare art styles and extract palettes.
 
 4
-00:00:04,466 --> 00:00:06,677
-from three racing games.
+00:00:10,000 --> 00:00:13,000
+Inspect layouts and component hierarchies.
 
 5
-00:00:07,100 --> 00:00:09,038
-Compare how they show rank and rewards.
+00:00:13,000 --> 00:00:16,000
+Trace how a skill activates and cools down.
 
 6
-00:00:10,100 --> 00:00:12,869
-Inspect type sizes, spacing and button states.
+00:00:16,000 --> 00:00:20,000
+Replay keyframes to study animation timing.
 
 7
-00:00:13,100 --> 00:00:14,412
-Slow down the reward animation
+00:00:20,000 --> 00:00:24,000
+Find art and sound effects and check their licenses.
 
 8
-00:00:14,412 --> 00:00:15,504
-to see each step.
+00:00:24,000 --> 00:00:27,000
+Turn an idea into game mechanics.
 
 9
-00:00:17,100 --> 00:00:18,055
-If the connection drops,
+00:00:27,000 --> 00:00:30,000
+Plan onboarding and level difficulty.
 
 10
-00:00:18,055 --> 00:00:20,029
-could retrying grant the reward twice?
+00:00:30,000 --> 00:00:33,000
+Look up techniques for your engine.
 
 11
-00:00:22,100 --> 00:00:23,650
-Turn design and test requirements
+00:00:33,000 --> 00:00:36,000
+Break down your design into development tasks.
 
 12
-00:00:23,650 --> 00:00:24,623
-into a checklist.
+00:00:36,000 --> 00:00:40,000
+Plan playtests around player actions and expected results.
 
 13
-00:00:25,600 --> 00:00:27,625
-U9 Game Development MCP.
-
-14
-00:00:27,625 --> 00:00:28,816
-Connect it to your AI client.
+00:00:40,000 --> 00:00:44,000
+Connect U9 Game Development MCP to your AI assistant.
