@@ -237,6 +237,148 @@ class TestProgress(unittest.TestCase):
             self.assertEqual(draft["tests"][1]["status"], "untested")
             self.progress.unlink()
 
+    def craft(self, management=True):
+        roles = [dict(id="icons", label="物件与按钮"), dict(id="scene", label="可操作场景"), "sound"]
+        self.write({"design_plan": {"world_craft": dict(roles=roles, management=management)}}, "plan.json")
+        self.cli("--init")
+        template = json.loads(self.progress.read_text(encoding="utf-8"))
+        self.assertEqual([r["role"] for r in template["assets"]], ["icons", "scene", "sound"])
+        data = dict(single(), assets=template["assets"], assets_reason="")
+        for t in template["tests"]:
+            if t["id"].startswith("craft-"):
+                self.assertEqual(t["status"], "untested")
+                t.update(status="passed", steps="改造一间工坊", actual="工坊转动，余额扣除两枚", screenshot="截图.png")
+                data["tests"].append(t)
+        self.assertEqual(any(t["id"] == "craft-economy" for t in data["tests"]), management)
+        icon, scene, sound = data["assets"]
+        raw = b"<svg>%s</svg>" % b"hammer"
+        (self.root / "hammer.svg").write_bytes(raw)
+        icon.update(origin="library", query="hammer", source="icons/file/001", license="CC0",
+                    file="hammer.svg", sha256=hashlib.sha256(raw).hexdigest(), usage="工坊等级旁", evidence="craft-icons")
+        scene.update(origin="original", source="本地绘制", license="原创", query="mill",
+                     reason="错位透视的候选无法用于平视场景", file="index.html", usage="左边的水磨坊", evidence="craft-scene")
+        sound.update(status="na", reason="指定无声")
+        return data
+
+    def test_shared_asset_plan_verified_files_and_explained_rejections(self):
+        data = self.craft()
+        data["assets"].append(dict(data["assets"][0], id="hud", usage="升级消耗栏"))
+        self.write(data)
+        text = self.cli("--check")
+        for item in ("工坊等级旁", "hammer", "错位透视", "指定无声", "升级消耗栏", "库内 1 份，原创 1 份",
+                     "经营取舍", data["assets"][0]["sha256"], hashlib.sha256(b"game").hexdigest()):
+            self.assertIn(item, text)
+        self.assertEqual(text.count("data:image/png;base64,"), 1)
+        self.assertNotIn("未记录素材检索", text)
+
+    def test_new_craft_plan_rejects_missing_and_tampered_files_and_skipped_roles(self):
+        data = self.craft()
+        icon, scene, sound = data["assets"]
+        (self.root / "hammer.svg").write_bytes(b"changed")
+        del data["assets"][-1]
+        scene["reason"] = ""
+        self.write(data)
+        text = self.cli("--check", code=1)
+        for item in ("核对清单 SHA-256", "补充 reason", "未记录素材用途 · sound"):
+            self.assertIn(item, text)
+        icon.update(file="截图.png", sha256=SHA, _done="true")
+        scene["file"] = "../outside.jpg"
+        self.write(data)
+        text = self.cli("--check", code=1)
+        self.assertIn("不得用运行截图或参考图代替素材文件", text)
+        self.assertIn("工程文件缺失或不可读", text)
+
+    def test_edited_library_art_keeps_original_checksum_and_search(self):
+        data = self.craft(False)
+        icon = data["assets"][0]
+        icon["original_file"] = icon["file"]
+        icon["file"] = "processed.svg"
+        (self.root / "processed.svg").write_bytes(b"modified icon")
+        self.write(data)
+        text = self.cli("--check")
+        self.assertIn(hashlib.sha256(b"modified icon").hexdigest(), text)
+        self.assertIn(icon["sha256"], text)
+        self.assertNotIn("craft-economy", text)
+        icon.update(original_file="../hammer.svg", query="", sha256="")
+        self.write(data)
+        text = self.cli("--check", code=1)
+        self.assertIn("补充 query", text)
+        self.assertIn("核对清单 SHA-256", text)
+
+    def test_original_only_and_exemptions_do_not_invent_library_usage(self):
+        data = self.craft(False)
+        icon, scene, sound = data["assets"]
+        data["assets"][0] = {"id": "icons", "status": "na", "reason": "用户仅需文字交互"}
+        scene.update(query="", reason="")
+        for test in data["tests"]:
+            if test["id"] in ("craft-panel", "craft-icons"):
+                test.update(status="na", reason="直接在对象上操作，无菜单或图标", screenshot="")
+        self.write(data)
+        self.assertIn("未记录素材检索", self.cli("--check", code=1))
+        data.update(assets_reason="只允许本地素材")
+        self.write(data)
+        text = self.cli("--check")
+        self.assertIn("库内 0 份，原创 1 份", text)
+        self.assertIn("只允许本地素材", text)
+        sound.update(reason="")
+        self.write(data)
+        self.assertIn("说明未采用原因", self.cli("--check", code=1))
+
+    def test_craft_needs_observations_and_test_screenshots_including_retests(self):
+        data = self.craft()
+        tests = {r["id"]: r for r in data["tests"]}
+        tests["craft-scene"].update(status="na", reason="无测试")
+        tests["craft-economy"].update(screenshot="")
+        tests["craft-panel"].update(actual=tests["craft-panel"]["expected"])
+        tests["craft-icons"].update(status="failed", actual="图标溢出", fix="缩放", retest="b")
+        data["assets"][0]["evidence"] = "b"
+        self.write(data)
+        text = self.cli("--check", code=1)
+        self.assertIn("复测缺运行截图", text)
+        self.assertIn("关联的实测记录尚未通过", text)
+        self.assertIn("经营取舍 · 补充实际运行截图与具体观察", text)
+        self.assertIn("面板与按钮 · 补充实际运行截图与具体观察", text)
+        tests["b"].update(screenshot="截图.png")
+        tests["craft-panel"].update(actual="次日按钮灰显，待命文案可读")
+        tests["craft-scene"].update(status="passed", reason="")
+        tests["craft-economy"].update(screenshot="截图.png")
+        self.write(data)
+        self.assertIn("失败后已复测", self.cli("--check"))
+
+    def test_actual_library_file_must_match_planned_id_even_with_overridden_hash(self):
+        data = self.craft()
+        item = data["assets"][0]
+        meta = json.loads((self.root / "plan.json").read_text(encoding="utf-8-sig"))
+        meta["design_plan"]["material_set"] = dict(candidates=[
+            dict(id=item["source"], sha256=item["sha256"], license="CC BY 3.0 · 作者署名")])
+        self.write(meta, "plan.json")
+        item.update(sha256="", license="")
+        self.write(data)
+        text = self.cli("--check")
+        self.assertIn("CC BY 3.0 · 作者署名", text)
+        self.assertIn("与计划候选同 ID 文件摘要一致", text)
+        changed = b"substitute"
+        (self.root / item["file"]).write_bytes(changed)
+        item["sha256"] = hashlib.sha256(changed).hexdigest()
+        self.write(data)
+        text = self.cli("--check", code=1)
+        self.assertIn("填报摘要与计划候选不一致", text)
+        self.assertIn("库内 0 份", text)
+
+    def test_planned_opt_out_does_not_require_search_or_allow_claiming_library_use(self):
+        data = self.craft()
+        meta = json.loads((self.root / "plan.json").read_text(encoding="utf-8-sig"))
+        meta["design_plan"]["material_set"] = {"status": "disabled"}
+        self.write(meta, "plan.json")
+        self.write(data)
+        self.assertIn("不能登记为库内采用", self.cli("--check", code=1))
+        data["assets"][0] = dict(id="icons", status="na", reason="无图标要求")
+        data["assets"][1].update(query="", reason="")
+        self.write(data)
+        text = self.cli("--check")
+        self.assertIn("计划已停用素材库", text)
+        self.assertNotIn("未记录素材检索", text)
+
 
 if __name__ == "__main__":
     unittest.main()

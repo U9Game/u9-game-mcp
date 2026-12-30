@@ -1,7 +1,7 @@
 interface:
   display_name: "UTen Game Development"
-  short_description: "Build and test complete games with UTen MCP"
-  default_prompt: "Use $uten-game-dev to make an original game, verify the playable build and deliver its progress report."
+  short_description: "Create complete playable games with UTen art and gameplay knowledge"
+  default_prompt: "Use $uten-game-dev to make an original game with a directly playable browser entry by default. Check UTen knowledge and assets, test the game and deliver its progress report."
 
 dependencies:
   tools:

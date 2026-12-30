@@ -60,10 +60,10 @@ Set up UTen Game MCP, the official Skill and the short project rule in this game
 1. Connect UTen-Game-MCP via Streamable HTTP at https://game.uten.cn/mcp
 Reuse an existing connection by URL (including "uten"). Do not replace a conflicting entry. Let me approve OAuth in the browser. Never ask for credentials in chat.
 
-2. Use uten-game-dev v1.5.0. Reuse an identical version. If missing or outdated, download
-https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.5.0.zip
+2. Use uten-game-dev v1.6.0. Reuse an identical version. If missing or outdated, download
+https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.6.0.zip
 Verify SHA-256 before extraction. Reject mismatches.
-936ee4eb2144150655a8e84518279d9cd144fa8b39ba855ec61d8cac777fd5c8
+58f9eb63f765fa81538ca4cb3981072747af10a55e346fcd02807a2f0d017a49
 Install only uten-game-dev/SKILL.md, uten-game-dev/agents/openai.yaml, uten-game-dev/scripts/game_progress.py and uten-game-dev/scripts/playtest_game.py under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
 
 3. After verifying the Skill, merge this block once into AGENTS.md at the project root. For Claude Code use CLAUDE.md and change .agents/ to .claude/ in the path. For other importers use the installed Skill name in supported project instructions. Create the file if missing. Preserve unrelated rules, skip an identical block, and ask before resolving a conflict. Never change global instructions.
@@ -80,9 +80,15 @@ For video game development tasks, including research, design, planning, art dire
 
 ## Official game development Skill
 
-**New in v1.5.0** · A request to make a game leads to a playable local project, source and a progress report. The client uses plan_game_design with development_mode="build", reads relevant knowledge and checks licensed art. Inspect PROGRESS.html for reference images, tasks, level changes, hands-on tests, repairs and remaining gaps. Use a planning request for a review before development. Local builds do not authorize deployment or purchases.
+**New in v1.6.0 · Open `index.html` to play.** New local games run directly in a browser by default, with no installer required. If you specify a platform or bring an existing project, the Skill follows its launch workflow. You also get the source and `PROGRESS.html` with reference images, tasks, level changes, hands-on tests, repairs and remaining gaps.
 
-Describe just the interaction for a playable trial. The Skill can choose its art direction, check the catalog when permitted, verify licenses and show where each selected asset appears in play.
+Describe the game in one sentence and let the Skill choose the art direction. The client calls `plan_game_design` with `development_mode="build"` and consults the knowledge base.
+
+- **Scene and economy.** Players interact with objects in the scene. In a bakery, an order arrives at the counter, dough goes into the oven and the sale pays for a second oven. The new oven changes how many orders you can handle.
+- **Interface.** Titles, counters, buttons and a matching set of icons share the scene’s materials and lighting. The agent checks readability at play size and feedback on press.
+- **Asset verification.** When permitted, the agent searches the library for several roles, fetches suitable files and checks their licenses. The report distinguishes candidates from assets verified in play, with locations and reasons for rejections.
+
+Ask for a design review if you want to see a plan first. Local builds do not authorize deployment or purchases.
 
 **Local 2D tools** · Use [UTen 2D Art](skills/uten-2d-art-v1.0.0.zip) for local sprite checks, anchors, animation events, clip extraction, maps and engine export. The free `prepare_2d_assets` tool returns the package checksum and task steps. Offline processing needs no API key.
 
@@ -90,7 +96,7 @@ Each screen uses its matching reference image and layout regions when available.
 
 For a formal design review, use the original exported HTML. The handoff checks that the file you see matches the report receipt and revision. An unchecked draft does not authorize implementation.
 
-[Download v1.5.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.5.0.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#skills)
+[Download v1.6.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.6.0.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#skills) · [Previous release v1.5.0](skills/uten-game-dev-v1.5.0.zip)
 
 For a new game, review the supplied references and all key screens in one overview. After approval, try licensed assets first and batch the remaining artwork across screens. Check actual gameplay frames and illustrated controls before reporting a finished UI. For 3D games, plan texture, lighting and VFX needs alongside real model and material checks.
 

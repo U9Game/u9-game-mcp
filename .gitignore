@@ -44,3 +44,6 @@
 !/examples/test_game_progress.py
 !/examples/test_playtest_game.py
 !/skills/uten-game-dev-v1.5.0.zip
+!/skills/uten-game-dev-v1.6.0.zip
+!/skills/uten-game-dev/scripts/icon_sheet.py
+!/examples/test_icon_sheet.py

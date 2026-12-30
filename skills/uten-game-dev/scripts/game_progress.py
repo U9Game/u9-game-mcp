@@ -9,6 +9,11 @@ record, add fix and point retest at the id of a separate regression run.
 Optional runs: ["qa/first/run.json", "qa/phone/run.json"] imports playtest
 captures as observations. Fill tests separately. Use references_reason,
 assets_reason or knowledge_reason to explain why a source was not used.
+Plans with world_craft also seed role-based assets and illustrated tests.
+For library assets use query, source (ID), file and sha256 from the manifest.
+For edited assets add original_file for the source hash. For original assets
+use origin "original" and file (art or drawing code). Explain rejected
+matches in reason. An unused role accepts status "na" with a reason.
 Project files are never executed. A check validates records, not gameplay.
 """
 
@@ -33,6 +38,12 @@ STATUS = {"pending": "待开发", "doing": "开发中", "done": "已实现", "pa
 SECTIONS = {"tasks": "开发任务", "pages": "页面与流程", "levels": "关卡与目标",
             "references": "参考图与取舍", "assets": "素材使用", "knowledge": "知识调用",
             "tests": "验收与回归"}
+CRAFT = {
+    "craft-scene": ("场景中的操作", "记录点选哪个场景物件、反馈落在哪里、操作前后哪些可见状态发生变化。"),
+    "craft-icons": ("图标与资源", "对照实际尺寸下的资源、物件和动作图标，核对形状能区分、数值能读清、变化与操作一致。"),
+    "craft-panel": ("面板与按钮", "实点主操作并检查锁定或不可用状态。对照图标、标题和说明层级，小屏文字与热区不可重叠。"),
+    "craft-economy": ("经营取舍", "实际比较两种经营选择，记录成本、机会损失、收益与场景变化，检查资源不足时的恢复办法。"),
+}
 MARK = '<!doctype html>\n<!-- UTen game_progress v1 -->\n'
 IMAGE_LIMIT = 20 * 1024 * 1024
 SECRET = re.compile(r"(?i)ticket|authorization|bearer\s|api[_ -]?key|password|secret|(?:access|refresh)[_ -]?token|\btoken\b|cookie|密钥|sk-[\w-]{12,}|eyJ[\w-]+\.[\w-]+\.")
@@ -112,7 +123,7 @@ def read_plan(raw):
     data = result.get("structuredContent", result.get("structured_content", result))
     plan = mapping(data.get("design_plan", data))
     if result.get("isError") or result.get("is_error") or not any(k in plan for k in
-            ("tasks", "screens", "planning", "gameplay", "visual_review", "first_play", "levels")):
+            ("tasks", "screens", "planning", "gameplay", "visual_review", "first_play", "levels", "world_craft")):
         raise ValueError("Invalid plan")
     images = [r.get("data") for r in rows(result.get("content")) if r.get("type") == "image"]
     return data, plan, images
@@ -204,6 +215,22 @@ def baseline(data, plan):
         for n, criterion in enumerate(items(plan.get("acceptance") or data.get("acceptance")), 1):
             if clean(criterion):
                 tests.append(dict(id=f"accept-{n}", name=f"计划验收 {n}", kind="acceptance", steps="", expected=clean(criterion)))
+    craft = plan.get("world_craft")
+    materials = mapping(plan.get("material_set"))
+    roles, candidates = {}, {}
+    if isinstance(craft, dict):
+        for item in rows(materials.get("candidates")):
+            key = clean(item.get("id"))
+            sha = clean(item.get("sha256")).lower()
+            if key and re.fullmatch(r"[a-f0-9]{64}", sha):
+                candidates[key] = dict(sha256=sha, license=clean(item.get("license")))
+        for item in items(craft.get("roles")):
+            key = clean(mapping(item).get("id") or item)
+            if key:
+                roles[key] = clean(mapping(item).get("label")) or key
+        for key, (name, expected) in CRAFT.items():
+            if key != "craft-economy" or craft.get("management") is True:
+                tests.append(dict(id=key, name=name, kind="acceptance", steps="", expected=expected))
     return {
         "title": clean(plan.get("title") or mapping(plan.get("content")).get("title")),
         "goal": clean(plan.get("goal") or data.get("goal")),
@@ -211,6 +238,8 @@ def baseline(data, plan):
         "requested": count, "basis": basis, "phases": join([r.get("phase") for r in levels]) if phases else "",
         "gameplay": {k: clean(game.get(k)) for k in ("loop", "success", "failure", "replay")},
         "tasks": tasks, "pages": pages, "levels": stages, "tests": tests,
+        "craft": isinstance(craft, dict), "asset_roles": roles,
+        "candidates": candidates, "library_disabled": materials.get("status") == "disabled",
         "references": list(plan_references(data, plan)),
         "advice": clean(mapping(plan.get("first_look")).get("application_line")),
         "suggestions": join(mapping(mapping(plan.get("knowledge")).get("skills")).keys()),
@@ -235,6 +264,20 @@ def find_entry(root):
                                    "Assets/Scenes/Main.unity", "main.lua") if local_file(root, name)), "")
 
 
+def asset_hash(root, name):
+    path = local_file(root, name)
+    if not path or path.name.lower().startswith(".env"):
+        return ""
+    digest = hashlib.sha256()
+    try:
+        with path.open("rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                digest.update(chunk)
+    except OSError:
+        return ""
+    return digest.hexdigest()
+
+
 def starter(base, root):
     data = dict(title=base["title"], build="", entry=find_entry(root), mode=base["mode"],
                 gameplay=base["gameplay"], runs=[], todo=[], untested=[])
@@ -251,6 +294,10 @@ def starter(base, root):
         dict(id=row["id"], source=row["source"], name=row["name"], status="na", reason="本次计划仅提供目录信息")
         if row["_catalog_only"] else {k: row[k] for k in ("id", "source", "name", "image", "observed", "adoption")}
         for row in base["references"]]
+    if base["craft"]:
+        data["assets"] = [dict(id=key, role=key, name=name, origin="", query="", reason="",
+                               source="", license="", file="", sha256="", usage="", evidence="")
+                          for key, name in base["asset_roles"].items()]
     for key, fields in (("references", dict(image="", observed="", adoption="")),
                         ("assets", dict(license="", file="", usage="", evidence="")), ("knowledge", dict(usage=""))):
         data[key + "_reason"] = ""
@@ -317,6 +364,8 @@ class Report:
         self.references = set()
         self.runtime = set()
         self.runs = []
+        self.asset_summary = ""
+        self.craft_tests = {t["id"] for t in base["tests"] if base["craft"] and t["id"] in CRAFT}
         self.mode = clean(progress.get("mode")) or base["mode"]
         self.game = {k: clean(mapping(progress.get("gameplay")).get(k)) or v for k, v in base["gameplay"].items()}
         self.entry = clean(progress.get("entry")) if progress.get("entry") else find_entry(root)
@@ -449,6 +498,8 @@ class Report:
         if self.mode == "single" and self.base["requested"] > 1:
             self.gaps.append("单局模式与计划要求的关卡数不符")
         for key in ("references", "assets", "knowledge"):
+            if key == "assets" and self.base["craft"]:
+                continue
             if not self.records[key] and not clean(self.progress.get(key + "_reason")):
                 self.gaps.append("缺少" + SECTIONS[key] + "记录或未采用原因")
             for r in self.records[key]:
@@ -473,6 +524,8 @@ class Report:
         self.check_work()
         self.check_tests()
         self.import_runs()
+        if self.base["craft"]:
+            self.check_assets()
         if not self.runtime:
             self.gaps.append("缺少可读取的运行截图")
         for key, label in (("untested", "未测"), ("todo", "待办")):
@@ -481,6 +534,88 @@ class Report:
                 self.gaps.append(label + "需为字符串数组")
             for item in items(value):
                 self.gaps.append(label + " · " + (clean(item) or "补充说明"))
+
+    def check_assets(self):
+        planned = self.base["asset_roles"]
+        logs = self.records["assets"]
+        roles, linked, original = set(), set(), set()
+        disabled = self.base["library_disabled"]
+        reason = join(["计划已停用素材库" if disabled else "", self.progress.get("assets_reason")])
+        if not any(r.get("query") for r in logs) and not reason:
+            self.gaps.append("未记录素材检索，请补充实际查询或用 assets_reason 说明原因")
+        tests = {r.get("id"): r for r in self.records["tests"]}
+        for row in logs:
+            key = row.get("role") or (row.get("id") if row.get("id") in planned else "")
+            title = record_name(row)
+            issues = []
+            if not key:
+                issues.append("缺少角色 role")
+            roles.add(key)
+            row["_role"] = planned.get(key, key)
+            row["_query"] = row.get("query")
+            if row.get("status") == "na":
+                row["_origin"] = "检索后未采用" if row["_query"] else "不适用"
+                if not row.get("reason"):
+                    issues.append("说明未采用原因")
+            else:
+                kind = row.get("origin")
+                row["_origin"] = {"library": "素材库", "original": "原创或程序绘制"}.get(kind)
+                if not row["_origin"]:
+                    issues.append("注明 origin 为 library 或 original")
+                required = ["source", "license", "usage", "evidence"]
+                candidate = {}
+                if kind == "library":
+                    if disabled:
+                        issues.append("当前计划已停用素材库，不能登记为库内采用")
+                    candidate = self.base["candidates"].get(row.get("source"), {})
+                    if candidate and not row.get("license"):
+                        row["license"] = candidate["license"]
+                    required.append("query")
+                elif kind == "original" and row["_query"]:
+                    required.append("reason")
+                missing = [k for k in required if not row.get(k)]
+                if missing:
+                    issues.append("补充 " + " / ".join(missing))
+                if row.get("status") not in (None, "", "done", "passed"):
+                    issues.append("尚未完成")
+                related = tests.get(row.get("evidence"))
+                if related:
+                    if not related.get("_done"):
+                        issues.append("关联的实测记录尚未通过")
+                    elif not row.get("screenshot") and related.get("_sha"):
+                        row["_sha"] = related["_sha"]
+                digest = row["_file_hash"] = asset_hash(self.root, row.get("file"))
+                source_file = row.get("original_file")
+                claimed = row.get("sha256", "").lower()
+                supplied = candidate.get("sha256", claimed)
+                if candidate and claimed and supplied != claimed:
+                    issues.append("此 ID 的填报摘要与计划候选不一致")
+                if not digest:
+                    issues.append("工程文件缺失或不可读")
+                elif digest in self.runtime or digest in self.references:
+                    issues.append("不得用运行截图或参考图代替素材文件")
+                if kind == "library" or supplied:
+                    original_hash = asset_hash(self.root, source_file) if source_file else digest
+                    if not original_hash or supplied != original_hash:
+                        issues.append("核对清单 SHA-256 与原文件，加工后用 original_file 指向原件")
+                    elif original_hash in self.runtime or original_hash in self.references:
+                        issues.append("素材原件不能是运行截图或参考图")
+                    else:
+                        row["_check"] = "与计划候选同 ID 文件摘要一致" if candidate else "与本次填报摘要一致"
+                        if source_file:
+                            row["_source_hash"] = original_hash
+                if not issues:
+                    row["_done"] = True
+                    (linked if kind == "library" else original).add(digest)
+            if issues:
+                self.gaps.append(title + " · " + "，".join(issues))
+        for key, name in planned.items():
+            if key not in roles:
+                self.gaps.append("未记录素材用途 · " + name + "，未使用可注明原因")
+        if not (linked or original) and not reason:
+            self.gaps.append("缺少有工程文件的素材应用或原创记录")
+        self.asset_summary = join([f"按工程文件摘要去重，库内 {len(linked)} 份，原创 {len(original)} 份。",
+                                   "仅核对本地文件与填报记录，检索和授权请核对来源。", reason])
 
     def check_work(self):
         if not self.records["tasks"] or all(r.get("status") == "na" for r in self.records["tasks"]):
@@ -529,17 +664,25 @@ class Report:
             if r.get("kind") not in ("acceptance", "regression"):
                 self.gaps.append(record_name(r) + " · 注明验收或回归")
             if r["status"] == "passed" and all(r.get(k) for k in ("steps", "expected", "actual")):
+                if r.get("id") in self.craft_tests and (not r.get("_sha") or r["actual"] == r["expected"]):
+                    r["_missing"] = "补充实际运行截图与具体观察"
+                    continue
                 r["_done"] = True
                 if r.get("kind") == "regression":
                     passed.add(r.get("id"))
+        with_screen = {r["id"] for r in tests if r.get("_done") and r.get("_sha") and r.get("id")}
         for r in tests:
-            if r.get("_done") or (r["status"] == "na" and r.get("reason")):
+            required = r.get("id") in self.craft_tests and r["id"] in ("craft-scene", "craft-economy")
+            if r.get("_done") or (r["status"] == "na" and r.get("reason") and not required):
                 continue
             if r["status"] == "failed" and r.get("fix") and r.get("retest") and r.get("retest") in passed and r.get("actual"):
+                if r.get("id") in self.craft_tests and r["retest"] not in with_screen:
+                    self.gaps.append(record_name(r) + " · 复测缺运行截图")
+                    continue
                 r["_fixed"] = True
                 continue
             note = {"failed": "失败，补充返修及通过的回归记录", "passed": "缺步骤、预期或实测"}.get(r["status"], "未通过验收")
-            self.gaps.append(record_name(r) + " · " + note)
+            self.gaps.append(record_name(r) + " · " + r.get("_missing", note))
         for kind, name in (("acceptance", "验收"), ("regression", "回归")):
             if not any(r.get("kind") == kind and (r.get("_done") or r.get("_fixed")) for r in tests):
                 self.gaps.append("缺少有实测记录且通过的" + name)
@@ -552,7 +695,9 @@ FIELDS = {
                ("change", "挑战变化"), ("hint", "提示"), ("failure", "失败条件"), ("verify", "验收方式"), ("reward", "奖励")),
     "references": (("source", "出处"), ("screens", "对应页面"), ("basis", "计划观察"), ("fit", "适用范围"),
                    ("limit", "限制"), ("observed", "读图记录"), ("adoption", "实际取舍")),
-    "assets": (("source", "来源"), ("license", "授权"), ("file", "工程文件"), ("usage", "使用位置与处理")),
+    "assets": (("_role", "角色"), ("_query", "检索记录"), ("_origin", "取用方式"),
+               ("source", "来源"), ("license", "授权"), ("file", "工程文件"), ("_file_hash", "文件 SHA-256"),
+               ("_source_hash", "原件 SHA-256"), ("_check", "校验依据"), ("usage", "使用位置与处理")),
     "knowledge": (("source", "调用来源"), ("usage", "应用与取舍")),
     "tests": (("steps", "步骤"), ("original", "计划验收"), ("expected", "预期"), ("actual", "实测"),
               ("run", "采集记录"), ("fix", "返修"), ("retest", "复测编号")),
@@ -666,6 +811,7 @@ def render(report):
     for n, (key, heading) in enumerate(sections.items(), 1):
         parts.append(f'<section id="{key}"><h2><small>{n:02}</small>{heading}</h2>')
         note = {"levels": join([base["basis"], base["phases"]]),
+                "assets": report.asset_summary,
                 "references": join([base["advice"], "点图查看大图。档案图仅用于对照，不能据此推断素材授权。"]),
                 "knowledge": "计划建议，尚需核对实际调用 · " + base["suggestions"] if base["suggestions"] else ""}.get(key)
         if note:
