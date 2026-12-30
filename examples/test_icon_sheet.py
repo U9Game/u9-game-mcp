@@ -111,12 +111,68 @@ class IconSheetTest(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()), [self.source])
 
     def test_invalid_grid_or_key(self):
-        for cols, rows, count in [(0, 1, 0), (-2, -2, 4), (2, 2, 3), (3, 1, 3), (1, 5, 5)]:
+        for cols, rows, count in [(0, 1, 0), (-2, -2, 4), (2, 2, 3), (43, 1, 43), (1, 33, 33)]:
             with self.subTest(cols=cols, rows=rows):
                 with self.assertRaises(ValueError):
                     sheet.split_sheet(self.source, self.out, cols, rows, [str(i) for i in range(count)])
         with self.assertRaisesRegex(ValueError, "key"):
             self.export("pink")
+        self.assertFalse(self.out.exists())
+
+    def test_odd_grid_uses_the_whole_image_without_overlap(self):
+        image = Image.new("RGBA", (46, 23))
+        xs, ys = [0, 12, 23, 35, 46], [0, 12, 23]
+        for i in range(8):
+            row, col = divmod(i, 4)
+            image.paste("white", (xs[col] + 1, ys[row] + 1, xs[col + 1] - 1, ys[row + 1] - 1))
+        image.save(self.source)
+        manifest = sheet.split_sheet(self.source, self.out, 4, 2, [str(i) for i in range(8)])
+        area = 0
+        for i, icon in enumerate(manifest["icons"]):
+            row, col = divmod(i, 4)
+            self.assertEqual(icon["cell"], [xs[col], ys[row], xs[col + 1], ys[row + 1]])
+            with Image.open(self.out / icon["file"]) as tile:
+                self.assertEqual(list(tile.size), icon["size"])
+                self.assertEqual(tile.tobytes(), image.crop(icon["cell"]).tobytes())
+                area += tile.width * tile.height
+        self.assertEqual(area, image.width * image.height)
+
+    def test_noisy_key_cli_and_untouched_detail(self):
+        source = Image.new("RGBA", (9, 9), (180, 75, 180, 255))
+        source.putpixel((3, 4), (179, 75, 180, 123))
+        source.putpixel((5, 4), (255, 76, 255, 200))
+        source.save(self.source)
+        with self.assertRaisesRegex(ValueError, "edge"):
+            sheet.split_sheet(self.source, self.out, 1, 1, ["detail"], "ff00ff")
+        command = [sys.executable, "-B", str(SCRIPT), "--input", str(self.source), "--out", str(self.out),
+                   "--columns", "1", "--rows", "1", "--names", "detail",
+                   "--key", "ff00ff", "--tolerance", "75"]
+        result = subprocess.run(command, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        metadata = json.loads((self.out / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(metadata["tolerance"], 75)
+        with Image.open(self.out / "detail.png") as tile:
+            self.assertEqual(tile.getpixel((0, 0)), (0, 0, 0, 0))
+            self.assertEqual(tile.getpixel((3, 4)), source.getpixel((3, 4)))
+            self.assertEqual(tile.getpixel((5, 4)), source.getpixel((5, 4)))
+
+    def test_noise_removal_does_not_disable_edge_and_empty_checks(self):
+        image = Image.new("RGB", (17, 13), (231, 11, 241))
+        image.paste("white", (1, 1, 8, 9))
+        image.save(self.source)
+        with self.assertRaisesRegex(ValueError, "empty.*right"):
+            sheet.split_sheet(self.source, self.out, 2, 1, ["left", "right"], "ff00ff", 75)
+        image.paste("blue", (9, 2, 14, 10))
+        image.save(self.source)
+        with self.assertRaisesRegex(ValueError, "edge.*right"):
+            sheet.split_sheet(self.source, self.out, 2, 1, ["left", "right"], "ff00ff", 75)
+        self.assertFalse(self.out.exists())
+
+    def test_invalid_tolerance(self):
+        for key, value in [("none", 1), ("ff00ff", -1), ("ff00ff", 255)]:
+            with self.subTest(key=key, value=value):
+                with self.assertRaisesRegex(ValueError, "tolerance"):
+                    sheet.split_sheet(self.source, self.out, 2, 2, self.names, key, value)
         self.assertFalse(self.out.exists())
 
     def test_does_not_overwrite_existing_art(self):
