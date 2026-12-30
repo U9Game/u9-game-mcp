@@ -14,6 +14,17 @@ For library assets use query, source (ID), file and sha256 from the manifest.
 For edited assets add original_file for the source hash. For original assets
 use origin "original" and file (art or drawing code). Explain rejected
 matches in reason. An unused role accepts status "na" with a reason.
+New local plans with quality.play_depth v1 seed depth-* tests. Use different
+captures for minimal and active input. Keep scenario and metric identical,
+set value to the observed result and outcome to win/loss/partial/endless/free.
+Use before and after for distinct decisions in two situations. For touch use
+viewport "390x844" and hit / miss "x,y" in viewport coordinates. Note any
+intentional assist. Explain a genuinely inapplicable variation, replay or
+touch check using status "na" and reason. Repeat comparisons after repairs.
+Record real knowledge query, source (returned name), usage and evidence
+(a passed test ID with a screenshot). For library assets also give binding.
+When a search fails, record its query, status "na" and reason. Never make
+up queries or results. Keep missing checks visible and deliver the game.
 Project files are never executed. A check validates records, not gameplay.
 """
 
@@ -27,6 +38,7 @@ import re
 import sys
 import tempfile
 import unicodedata
+from decimal import Decimal, InvalidOperation
 from datetime import datetime
 from pathlib import Path
 
@@ -48,6 +60,13 @@ MARK = '<!doctype html>\n<!-- UTen game_progress v1 -->\n'
 FRAME_TESTS = {
     "craft-change": ("首个动作的结果", "在首帧同一视口操作真实物件，记录同一对象轮廓、位置或状态的可见变化，勿只看数字。"),
     "craft-narrow": ("窄屏操作", "独立用触屏点可见物件。记录视口、实际落点与遮挡，核对角色、读数和下一步仍可见。"),
+}
+DEPTH_PAIR = ("depth-minimal", "depth-active")
+DEPTH_FIELDS = {
+    **{key: ("scenario", "metric", "outcome", "value") for key in DEPTH_PAIR},
+    "depth-variation": ("before", "after"),
+    "depth-replay": (),
+    "depth-touch": ("viewport", "hit", "miss"),
 }
 IMAGE_LIMIT = 20 * 1024 * 1024
 SECRET = re.compile(r"(?i)ticket|authorization|bearer\s|api[_ -]?key|password|secret|(?:access|refresh)[_ -]?token|\btoken\b|cookie|密钥|sk-[\w-]{12,}|eyJ[\w-]+\.[\w-]+\.")
@@ -219,6 +238,16 @@ def baseline(data, plan):
         for n, criterion in enumerate(items(plan.get("acceptance") or data.get("acceptance")), 1):
             if clean(criterion):
                 tests.append(dict(id=f"accept-{n}", name=f"计划验收 {n}", kind="acceptance", steps="", expected=clean(criterion)))
+    depth = mapping(mapping(plan.get("quality")).get("play_depth"))
+    if depth.get("version") != 1:
+        depth = {}
+    checks = {}
+    for item in rows(depth.get("checks")):
+        key = clean(item.get("id"))
+        if key in DEPTH_FIELDS and key not in checks:
+            checks[key] = dict(id=key, name=clean(item.get("label")) or key, kind="acceptance",
+                               steps="", expected=clean(item.get("test")))
+    tests.extend(checks.values())
     craft = plan.get("world_craft")
     evidence = mapping(mapping(plan.get("scene_art")).get("evidence"))
     frames = [k for k in ("craft-scene", *FRAME_TESTS) if k in items(evidence.get("frames"))]
@@ -248,6 +277,7 @@ def baseline(data, plan):
         "requested": count, "basis": basis, "phases": join([r.get("phase") for r in levels]) if phases else "",
         "gameplay": {k: clean(game.get(k)) for k in ("loop", "success", "failure", "replay")},
         "tasks": tasks, "pages": pages, "levels": stages, "tests": tests,
+        "depth": depth, "depth_ids": tuple(checks),
         "craft": isinstance(craft, dict), "asset_roles": roles,
         "frames": frames, "visible_roles": [k for k in roles if k in items(evidence.get("roles"))],
         "item_icons": (mapping(craft).get("item_icons") is True and craft.get("management") is True
@@ -327,6 +357,14 @@ def starter(base, root):
         if not any(t["kind"] == kind for t in tests):
             tests.append(dict(id=kind, name=name, kind=kind, steps="", expected=""))
     data["tests"] = [dict(t, status="untested", actual="", screenshot="", run="", fix="", retest="") for t in tests]
+    if base["depth"]:
+        for row in data["tests"]:
+            if row["id"] in base["depth_ids"]:
+                row.update({k: "" for k in DEPTH_FIELDS[row["id"]]})
+        for row in data["knowledge"]:
+            row.update(query="", evidence="", reason="")
+        for row in data["assets"]:
+            row.setdefault("binding", "")
     return data
 
 
@@ -549,6 +587,8 @@ class Report:
             self.check_panel_items()
         if self.base["frames"]:
             self.check_scene_art()
+        if self.base["depth"]:
+            self.check_depth()
         if not self.runtime:
             self.gaps.append("缺少可读取的运行截图")
         for key, label in (("untested", "未测"), ("todo", "待办")):
@@ -592,6 +632,87 @@ class Report:
             if not valid:
                 self.gaps.append(self.base["asset_roles"][role] +
                                  " · 需要工程文件、不同的实际绑定节点或切片 binding 与有截图的通过测试 ID")
+
+    def check_depth(self):
+        # Verify observations, not the truth of the gameplay or external calls.
+        tests = {row["id"]: row for row in self.records["tests"] if row.get("id")}
+
+        def passed(key):
+            row = tests.get(key, {})
+            if row.get("_fixed"):
+                row = tests.get(row.get("retest"), {})
+            return row if row.get("_done") and row.get("_sha") else {}
+
+        observed = {}
+        for key in self.base["depth_ids"]:
+            row = tests.get(key, {})
+            if key not in DEPTH_PAIR and row.get("status") == "na" and row.get("reason"):
+                continue
+            test = passed(key)
+            if not test or test.get("actual") == test.get("expected"):
+                self.gaps.append(key + " · 需要实际观察及通过的截图记录，返修后再测")
+                continue
+            missing = [k for k in DEPTH_FIELDS[key] if not test.get(k)]
+            if missing:
+                self.gaps.append(key + " · 补充 " + " / ".join(missing))
+                continue
+            observed[key] = test
+            if key == "depth-variation" and normalize_goal(test["before"]) == normalize_goal(test["after"]):
+                self.gaps.append("depth-variation · 说明不同情境中的具体决策和代价，只改关卡编号不算差异")
+            if key == "depth-touch":
+                self.check_touch(test)
+        if all(k in observed for k in DEPTH_PAIR):
+            low, active = (observed[k] for k in DEPTH_PAIR)
+            if any(low[k] != active[k] for k in ("scenario", "metric")):
+                self.gaps.append("操作对照 · 需使用同一起点 scenario 和同一指标 metric")
+            if any(low[k] == active[k] for k in ("steps", "_sha")):
+                self.gaps.append("操作对照 · 最低操作与主动策略需要不同的输入和独立截图")
+            if any(t["outcome"] not in ("win", "loss", "partial", "endless", "free") for t in (low, active)):
+                self.gaps.append("操作对照 · outcome 需为 win / loss / partial / endless / free")
+            if self.base["depth"].get("mode") != "experience":
+                if active["outcome"] == "loss":
+                    self.gaps.append("主动策略尚未通过，补测能达成目标的玩法")
+                if low["outcome"] == active["outcome"] and self.same_result(low["value"], active["value"]):
+                    self.gaps.append("操作对照 · 结果与指标相同，请调整策略收益或难度并复测")
+        sources = mapping(self.base["depth"].get("sources"))
+        for section, label in (("knowledge", "知识"), ("assets", "素材")):
+            if not sources.get(section) or (section == "assets" and self.base["library_disabled"]):
+                continue
+            logs = self.records[section]
+            if not any(r.get("query") for r in logs):
+                self.gaps.append(label + " · 缺少真实检索 query，无法访问时保留缺口")
+            for row in logs:
+                if row.get("status") == "na":
+                    if not row.get("reason") and section == "knowledge":
+                        self.gaps.append(record_name(row) + " · 说明知识条目未采用的原因")
+                    continue
+                if section == "assets" and row.get("origin") != "library":
+                    continue
+                if not row.get("query") or not passed(row.get("evidence")):
+                    self.gaps.append(record_name(row) + " · 需要真实检索 query 和带截图的通过测试编号 evidence")
+                if section == "assets" and (not row.get("binding") or row["binding"] == row.get("file")):
+                    self.gaps.append(record_name(row) + " · 补充素材实际绑定节点或事件 binding")
+
+    @staticmethod
+    def same_result(a, b):
+        if a.casefold() == b.casefold():
+            return True
+        try:
+            x, y = (Decimal(v.replace(",", "")) for v in (a, b))
+            return x.is_finite() and y.is_finite() and x == y
+        except InvalidOperation:
+            return False
+
+    def check_touch(self, row):
+        def pair(value, sep):
+            match = re.fullmatch(r"(\d{1,5})\s*" + sep + r"\s*(\d{1,5})", value)
+            return tuple(map(int, match.groups())) if match else ()
+
+        viewport = pair(row["viewport"], "[xX×]")
+        inside, outside = (pair(row[k], "[,，]") for k in ("hit", "miss"))
+        if (not viewport or not inside or not outside or inside == outside
+                or any(a >= b for point in (inside, outside) for a, b in zip(point, viewport))):
+            self.gaps.append("depth-touch · 记录 viewport 宽x高及视口内两个不同的目标内外点 hit / miss，各填 x,y")
 
     def check_panel_items(self):
         supplied = self.progress.get("panel_items", [])
@@ -781,9 +902,11 @@ FIELDS = {
     "assets": (("_role", "角色"), ("_query", "检索记录"), ("_origin", "取用方式"),
                ("source", "来源"), ("license", "授权"), ("file", "工程文件"), ("_file_hash", "文件 SHA-256"),
                ("_source_hash", "原件 SHA-256"), ("_check", "校验依据"), ("binding", "实际节点或切片"), ("usage", "使用位置与处理")),
-    "knowledge": (("source", "调用来源"), ("usage", "应用与取舍")),
+    "knowledge": (("query", "检索记录"), ("source", "调用来源"), ("usage", "应用与取舍")),
     "panel_items": (("art", "图标或绘制代码"), ("usage", "显示位置与升级效果"), ("screenshot", "面板截图")),
     "tests": (("steps", "步骤"), ("original", "计划验收"), ("expected", "预期"), ("actual", "实测"),
+              ("scenario", "对照条件"), ("outcome", "实际结果"), ("metric", "比较指标"), ("value", "实测值"),
+              ("before", "初始对策"), ("after", "后续对策"), ("viewport", "视口"), ("hit", "目标内"), ("miss", "目标外"),
               ("run", "采集记录"), ("fix", "返修"), ("retest", "复测编号")),
     "runs": (("viewport", "视口"), ("capture", "采集状态"), ("actions", "操作顺序"), ("errors", "错误与请求"), ("overflow", "画面溢出")),
 }

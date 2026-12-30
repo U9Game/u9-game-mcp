@@ -1,4 +1,4 @@
-"""Check UTen's public MCP discovery or try a read-only MCP request (Python 3.11+)."""
+"""Check UTen's public MCP discovery or try free directory lookups (Python 3.11+)."""
 
 import argparse
 import asyncio
@@ -33,7 +33,63 @@ def check_discovery():
     print(f"Discovery OK: {ENDPOINT} (sign-in not tested)")
 
 
-async def query(skills):
+def directory_data(result):
+    """Some directory tools return JSON text, others return structuredContent."""
+    if isinstance(result.structured_content, dict):
+        return result.structured_content
+    for block in result.content:
+        if block.type == "text":
+            try:
+                data = json.loads(block.text)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(data, dict):
+                return data
+    return {}
+
+
+async def free_query(client, skills=None, *, self_check=False):
+    """Only list tools or query the two public directories. Never follow suggested calls."""
+    if skills or self_check:
+        params = {"query": skills or "game feel", "limit": 3}
+        if self_check:
+            params["client_skill"] = "self_check"
+        result = await client.call_tool("list_skills", params)
+        if result.is_error:
+            raise RuntimeError("list_skills failed")
+        if not self_check:
+            for block in result.content:
+                if block.type == "text":
+                    print(block.text)
+            return
+
+        catalog = await client.call_tool("get_catalog", {"dimension": "genre"})
+        if catalog.is_error:
+            raise RuntimeError("get_catalog failed")
+        options = directory_data(catalog).get("filters", {}).get("genre", {})
+        matches = directory_data(result).get("skills", [])
+        skill = next((row["name"] for row in matches if row.get("name")), None)
+        genre = next(
+            (row["label"] for row in options.get("options", []) if row.get("label")),
+            None,
+        )
+        print("list_skills:", skill or "no matches")
+        print("get_catalog:", genre or "no matches")
+        if not (skill and genre):
+            raise ValueError("Self-check incomplete.")
+        return
+
+    cursor = None
+    while True:
+        page = await client.list_tools(cursor=cursor)
+        for tool in page.tools:
+            print(tool.name)
+        cursor = page.next_cursor
+        if not cursor:
+            return
+
+
+async def query(skills, *, self_check=False):
     import httpx2
     from mcp import Client
     from mcp.client.streamable_http import streamable_http_client
@@ -49,25 +105,7 @@ async def query(skills):
     ) as http:
         transport = streamable_http_client(ENDPOINT, http_client=http)
         async with Client(transport, read_timeout_seconds=30) as client:
-            if skills:
-                result = await client.call_tool(
-                    "list_skills", {"query": skills, "limit": 3}
-                )
-                if result.is_error:
-                    raise RuntimeError("list_skills failed")
-                for block in result.content:
-                    if block.type == "text":
-                        print(block.text)
-                return
-
-            cursor = None
-            while True:
-                page = await client.list_tools(cursor=cursor)
-                for tool in page.tools:
-                    print(tool.name)
-                cursor = page.next_cursor
-                if not cursor:
-                    return
+            await free_query(client, skills, self_check=self_check)
 
 
 def main():
@@ -80,6 +118,11 @@ def main():
         "--tools", action="store_true", help="list tool names with a personal token"
     )
     options.add_argument(
+        "--self-check",
+        action="store_true",
+        help="check skill and game directories for free",
+    )
+    options.add_argument(
         "--skills",
         metavar="QUERY",
         help="find up to three skills with a personal token",
@@ -87,10 +130,10 @@ def main():
     args = parser.parse_args()
     if args.skills is not None and not args.skills.strip():
         parser.error("provide a non-empty query")
-    if not args.tools and args.skills is None:
+    if not args.tools and not args.self_check and args.skills is None:
         check_discovery()
         return
-    asyncio.run(query(args.skills))
+    asyncio.run(query(args.skills, self_check=args.self_check))
 
 
 if __name__ == "__main__":

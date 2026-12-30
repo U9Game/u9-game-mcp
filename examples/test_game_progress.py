@@ -427,6 +427,86 @@ class TestProgress(unittest.TestCase):
         self.assertIn("填报摘要与计划候选不一致", text)
         self.assertIn("库内 0 份", text)
 
+    def depth_records(self, mode="challenge"):
+        data = self.craft(False)
+        fixture = self.root / "plan.json"
+        meta = json.loads(fixture.read_text(encoding="utf-8-sig"))
+        checks = [{"id": "depth-" + key, "label": key, "test": "要有实测证据"}
+                  for key in ("minimal", "active", "variation", "replay", "touch")]
+        meta["design_plan"]["quality"] = {"play_depth": dict(version=1, checks=checks, mode=mode,
+            sources={"knowledge": True, "assets": True})}
+        self.write(meta, "plan.json")
+        self.progress.unlink()
+        self.cli("--init")
+        template = json.loads(self.progress.read_text(encoding="utf-8"))
+        self.assertEqual(template["knowledge"][0]["query"], "")
+        self.assertEqual(template["assets"][0]["binding"], "")
+        data["assets"][0]["binding"] = "shop.drawOffer"
+        data["knowledge"] = [dict(id="feedback", query="timing", source="game-feel",
+                                  usage="成功时高亮一次", evidence="depth-active")]
+        tests = {t["id"]: t for t in template["tests"] if t["id"].startswith("depth-")}
+        self.assertEqual(len(tests), 5)
+        for row in tests.values():
+            row.update(status="passed", screenshot="截图.png", steps="按按钮", actual="操作后目标发生改变")
+        self.assertEqual(tests["depth-active"]["scenario"], "")
+        self.assertEqual(tests["depth-touch"]["miss"], "")
+        (self.root / "active.png").write_bytes(base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII="))
+        tests["depth-minimal"].update(scenario="第 1 关", metric="交付数", value=0, outcome="loss", steps="重复选择第一项")
+        tests["depth-active"].update(scenario="第 1 关", metric="交付数", value=3, outcome="win",
+                                     steps="按时搭配订单", screenshot="active.png")
+        tests["depth-touch"].update(viewport="390x844", hit="133,411", miss="152,400")
+        tests["depth-variation"].update(before="按到达时间", after="先处理即将超时的订单")
+        data["tests"].extend(tests.values())
+        return data, tests
+
+    def test_depth_comparison_requires_matching_start_distinct_inputs_and_real_files(self):
+        data, tests = self.depth_records()
+        self.write(data)
+        text = self.cli("--check")
+        for item in ("按到达时间", "timing", "390x844", "active", "交付数", "shop.drawOffer"):
+            self.assertIn(item, text)
+        tests["depth-minimal"].update(outcome="win", value="3.00", scenario="第 2 关")
+        tests["depth-active"].update(screenshot="截图.png")
+        tests["depth-variation"].update(before="第 1 关收集", after="第 2 关收集")
+        tests["depth-touch"].update(hit="999,123")
+        self.write(data)
+        text = self.cli("--check", code=1)
+        for item in ("指标相同", "同一起点", "独立截图", "只改关卡编号", "两个不同的目标内外点"):
+            self.assertIn(item, text)
+        tests["depth-minimal"].update(status="na", reason="跳过")
+        self.write(data)
+        self.assertIn("需要实际观察", self.cli("--check", code=1))
+
+    def test_depth_sources_need_queries_links_and_binding_or_visible_explanation(self):
+        data, tests = self.depth_records()
+        data["assets"][0].update(binding="", evidence="missing")
+        data["knowledge"][0].update(query="", evidence="b")
+        self.write(data)
+        text = self.cli("--check", code=1)
+        for item in ("缺少真实检索 query", "带截图的通过测试编号", "绑定节点或事件"):
+            self.assertIn(item, text)
+        data["knowledge"] = [dict(id="attempt", query="puzzle", status="na", reason="服务返回空条目")]
+        data["assets"][0] = dict(id="icons", query="gear", status="na", reason="服务返回空条目")
+        self.write(data)
+        self.assertIn("服务返回空条目", self.cli("--check"))
+
+    def test_depth_respects_experience_and_retest(self):
+        data, tests = self.depth_records("experience")
+        tests["depth-minimal"].update(outcome="free", value="绘制完成")
+        tests["depth-active"].update(outcome="free", value="绘制完成")
+        tests["depth-replay"].update(status="na", reason="没有结算或重开，允许持续创作")
+        self.write(data)
+        self.cli("--check")
+        tests["depth-active"].update(status="failed", fix="修复进度", retest="b")
+        self.write(data)
+        self.assertIn("需要实际观察", self.cli("--check", code=1))
+        data["tests"].append(dict(tests["depth-active"], id="repair", kind="regression", status="passed",
+                                  fix="", retest="", actual="恢复画布并完成绘制"))
+        tests["depth-active"]["retest"] = "repair"
+        self.write(data)
+        self.assertIn("失败后已复测", self.cli("--check"))
+
     def test_planned_opt_out_does_not_require_search_or_allow_claiming_library_use(self):
         data = self.craft()
         meta = json.loads((self.root / "plan.json").read_text(encoding="utf-8-sig"))

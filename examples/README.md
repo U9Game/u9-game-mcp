@@ -16,21 +16,23 @@ This checks the public OAuth metadata without a token or extra dependencies. `Di
 
 此步骤无需账号或第三方依赖。`Discovery OK` 表示服务发现正常，尚未验证账号和工具权限。
 
-## 2. List tools and search skills · 读取工具与技能
+## 2. Check free directories · 免费自检与目录查询
 
-Activate a virtual environment, install the SDK, then run either query. Enter your **UTen personal access token** at the hidden prompt or supply it through `UTEN_MCP_TOKEN`. Find it under **账号中心 → 访问凭证** (Account center → Access credentials). Issuing a replacement invalidates the previous manual token.
+Activate a virtual environment, install the SDK, then run any of the commands below. Enter your **UTen personal access token** at the hidden prompt or supply it through `UTEN_MCP_TOKEN`. Find it under **账号中心 → 访问凭证** (Account center → Access credentials). Issuing a replacement invalidates the previous manual token.
 
 激活虚拟环境后安装 SDK，再执行查询。按提示输入 UTen「账号中心 → 访问凭证」中的手动令牌，也可通过环境变量 `UTEN_MCP_TOKEN` 提供。换发令牌会使旧令牌失效。
 
 ```sh
 python -m pip install "mcp==2.1.1" "httpx2[socks]>=2.5,<3"
+python examples/uten_mcp.py --self-check
 python examples/uten_mcp.py --tools
 python examples/uten_mcp.py --skills "game feel"
 ```
 
+- `--self-check` calls `list_skills` and `get_catalog`, then prints one skill name and one game genre. Empty results leave the check incomplete. 免费自检只查这两个目录，分别显示一个技能名和游戏类型。任一结果为空则自检未通过。
 - `--tools` lists available tool names across all pages. 通过 `tools/list` 分页列出可用工具。
 - `--skills` calls `list_skills` once for up to three results. 也支持 `--skills "游戏手感"` 等中文查询。
-- Both commands are free of UTen credit charges. Keep your token out of source files, command arguments, and Git. 两条命令都不扣积分。请勿把令牌写入代码、命令行参数或版本库。
+- All commands above are free of UTen credit charges. Keep your token out of source files, command arguments, and Git. 以上命令都不扣积分。请勿把令牌写入代码、命令行参数或版本库。
 
 ## 3. Tool examples · 常用工具与参数
 
@@ -40,28 +42,44 @@ Pass these `arguments` objects to the MCP SDK. Replace values in angle brackets 
 
 ### Free lookups · 免费查询
 
+All `list_*` and `search_*` calls, catalogues, game details and candidate searches are free. Official setup checks and the `uten-game-plan` and `uten-2d-art` integration scripts are also free.
+
+所有列表、检索、目录、游戏详情与候选案例查询都免费。官方安装自检和 `uten-game-plan`、`uten-2d-art` 的接入脚本也免费。
+
 | Tool | Arguments | Purpose · 用途 |
 | --- | --- | --- |
 | `list_skills` | `{"query":"game feel","limit":3}` | Find skills · 查询技能目录 |
-| `get_skill` | `{"name":"<skills[].name>"}` | Read a guide · 读取技能说明 |
-| `get_game_development_context` | `{"query":"Godot pathfinding"}` | Get engine guidance · 查引擎指南 |
+| `get_catalog` | `{"dimension":"genre","scope":"complete","category":"hud"}` | Find game genres with HUD references · 查询有局内界面的游戏类型 |
+| `get_catalog` | `{"dimension":"project","scope":"complete","category":"hud","genre":"<filters.genre.options[].id>"}` | Browse one genre · 在选中的类型下查项目 |
+| `search_archived_games` | `{"query":"三消","orientation":"portrait","limit":3}` | Find portrait match-three games · 找竖屏三消游戏 |
+| `get_archived_game` | `{"project":"<project>","limit":3}` | Browse one game’s pages · 查某款游戏的界面目录 |
+| `search_archived_screens` | `{"project":"<items[].project>","category":"hud","limit":3}` | Inspect page candidates · 在项目中查候选页 |
+| `find_patterns` | `{"category":"shop","limit":3}` | Find examples · 查商城案例候选 |
+| `get_game_development_context` | `{"query":"引擎知识库"}` | Engine directory only · 只查引擎目录 |
 | `search_animations` | `{"category":"shop","query":"打开","limit":3}` | Find shop opening animations · 查商城打开动效 |
-| `get_animation` | `{"id":"<items[].id>"}` | Inspect a clip · 读取动效详情 |
 | `list_assets` | `{"query":"footsteps","kind":"sound","limit":3}` | Find sounds · 查音效候选 |
-| `get_asset` | `{"id":"<assets[].id>"}` | Check licensing and downloads · 查许可与下载信息 |
+
+For a game build, select a genre, then a project matching the intended action and viewpoint. Pass its `items[].params` to `search_archived_screens`. Keep the project's `reference_path` and add the selected page IDs to `reference_path.source_ids` for your planned `plan_game_design` call. Skip the path if no candidate fits.
+
+整游开发先选类型，再根据玩法和视角挑选项目。用项目的 `items[].params` 搜索候选页，将合适的页面编号加入该项目的 `reference_path.source_ids`，随原定的 `plan_game_design` 调用传入。没有合适的参考时可省略。
 
 ### Metered tools · 积分工具
 
-These calls can consume credits. The sample script never runs them automatically. [View pricing](https://game.uten.cn/pricing?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#features). 以下工具可能消耗积分，示例脚本不会自动调用。
+The CLI never runs these calls. Each metered call costs at most **1 credit** when it delivers usable content, even if it returns several images. Empty results, failed requests, no matches and requests for clarification are free. [View pricing](https://game.uten.cn/pricing?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#features).
+
+示例脚本不会调用以下计费操作。每次实际获得有效内容最多扣 **1 积分**，一次策划附带多张图仍只计一次。无匹配、空结果、失败或需要澄清时不扣分。
 
 | Tool | Arguments | Purpose · 用途 |
 | --- | --- | --- |
-| `search_archived_games` | `{"query":"三消","orientation":"portrait","limit":3}` | Find portrait match-three games · 找竖屏三消游戏 |
-| `search_archived_screens` | `{"category":"settlement","orientation":"portrait","distinct_games":true,"sort":"reference","limit":3}` | Find distinct results screens · 每款游戏取一个结算页 |
+| `get_skill` | `{"name":"<skills[].name>"}` | Read an industry guide · 读取行业技能正文 |
+| `get_game_development_context` | `{"query":"Godot pathfinding"}` | Obtain engine or algorithm guidance · 获取引擎或算法指导 |
+| `get_animation` | `{"id":"<items[].id>"}` | Get a usable clip link · 获取可用动效链接 |
+| `get_asset` | `{"id":"<assets[].id>"}` | Get a usable asset link · 获取可用素材链接 |
 | `get_screen_image` | `{"source_id":"<source_id>"}` | Fetch an image · 获取页面参考图 |
 | `get_screen_spec` | `{"source_id":"<source_id>","engine":"unity","format":"json","prefer_positioned":true}` | Prefer a Unity spec with coordinates · 优先读取有坐标的 Unity 规格 |
 | `get_game_style` | `{"game":"<full game name>"}` | Inspect visual style · 查看风格参数 |
 | `get_game_flow` | `{"game":"<full game name>"}` | Trace screen transitions · 分析页面跳转 |
+| `get_pattern_summary` | `{"category":"shop"}` | Get cross-game statistics · 获取跨游戏统计 |
 | `plan_ui_kit` | `{"goal":"Make Retry the main action on a portrait results screen.","format":"card"}` | Plan one screen · 规划单个界面 |
 | `plan_game_design` | `{"goal":"Discuss a one-touch lighthouse repair puzzle in chat."}` | Plan a game · 讨论整款游戏 |
 

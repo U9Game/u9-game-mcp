@@ -43,7 +43,7 @@
 本地 Skill 可选。按[手动添加服务](#手动添加服务)通过 Streamable HTTP 连接 `https://game.uten.cn/mcp`，在浏览器中确认 OAuth 后，直接发送下面的免费自检指令，无需下载 ZIP 或修改项目指引。
 
 ```text
-只用 UTen MCP。调用 list_skills(query="game feel", limit=3)，再选最匹配的原名调用 get_skill(name=...)。给我一个缓解跳跃按晚了就失效的办法。不要安装文件或调用付费工具。
+只用 UTen MCP。调用 list_skills(query="game feel", limit=3)，再调用 get_catalog(dimension="genre")。给我返回的一个技能名和一种游戏类型。不要安装文件或调用付费工具。
 ```
 
 要做游戏时，直接把需求交给已连接的 MCP。整游用 `plan_game_design`，单页用 `plan_ui_kit`，按官网规则计费。例如可以这样发起整游策划。
@@ -60,10 +60,10 @@
 1. 通过 Streamable HTTP 连接 UTen-Game-MCP，地址为 https://game.uten.cn/mcp
 按地址复用已有连接（包括旧名 uten），不要替换同名不同地址的配置。由我在浏览器中确认 OAuth，不要在聊天中索要密码或令牌。
 
-2. 使用 uten-game-dev v1.7.0。相同版本直接复用。缺少或过旧时下载官方包
-https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.7.0.zip
+2. 使用 uten-game-dev v1.8.0。相同版本直接复用。缺少或过旧时下载官方包
+https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.8.0.zip
 解压前核对 SHA-256，不一致就停止安装并报告。
-f7add5baf7a999bcc054bb69d9a916729ee364ae0e7e2ab562aa04b48aa599bd
+42249ddf69d3033bb6842f07b774fd43e717da7c57007f8efc917584e2d04931
 只安装 uten-game-dev/SKILL.md、uten-game-dev/agents/openai.yaml、uten-game-dev/references/scene-art.md、uten-game-dev/scripts/game_progress.py、uten-game-dev/scripts/icon_sheet.py 和 uten-game-dev/scripts/playtest_game.py。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
 
 3. 确认 Skill 可用后，把下方规则合并到项目根目录的 AGENTS.md，仅添加一次。文件缺失就新建，保留其他规则，有冲突先问我。Claude Code 使用 CLAUDE.md，同时将下方路径的 .agents/ 换成 .claude/。通过客户端导入时，在支持的项目指令中按已安装的技能名引用。不要修改全局设置。
@@ -71,10 +71,10 @@ f7add5baf7a999bcc054bb69d9a916729ee364ae0e7e2ab562aa04b48aa599bd
 
 For video game development tasks, including research, design, planning, art direction, UI, game feel, implementation and review, first read `.agents/skills/uten-game-dev/SKILL.md` and use its relevant workflow. Skip this for unrelated work and local-only requests.
 
-4. 刷新发现结果。即使不支持本地安装，也要测试 MCP。只用免费工具，先调用 list_skills(query="game feel", limit=3)，再从返回的 skills[].name 中选最匹配的原名调用 get_skill(name=...)，确认正文非空。分别报告连接状态、本地 Skill 版本和识别情况、项目指引、两次调用、实际技能名及一条建议。受阻项标为未验证。必须新开对话时给出继续自检的指令。
+4. 刷新发现结果。即使不支持本地安装，也要测试 MCP。只用免费工具，先调用 list_skills(query="game feel", limit=3)，再调用 get_catalog(dimension="genre")，确认两个目录有返回结果。分别报告连接状态、本地 Skill 版本和识别情况、项目指引、两次调用、实际技能名及一种游戏类型。受阻项标为未验证。必须新开对话时给出继续自检的指令。
 ```
 
-**再开一个新对话检查自动调用。** 直接说「平台跳跃总是按晚一点就跳不起来，只用免费经验给我两个能试的参数」。查看是否读了本地 Skill，并查到免费的手感指南。连接自检通过后，仍需单独验证自然触发。
+**再开一个新对话检查自动调用。** 直接说「有哪些游戏手感指南？只免费列出名称」。查看是否读了本地 Skill，并查到免费的手感指南目录。连接自检通过后，仍需单独验证自然触发。
 
 [查看简短的 AGENTS.md 指引](skills/AGENTS.snippet.md)
 
@@ -82,7 +82,7 @@ For video game development tasks, including research, design, planning, art dire
 
 素材不合适时保留玩法并补画。升级页逐项记录配图、用途与实机截图。
 
-**v1.7.0 更新 · 先画可玩场景。** 即使已有参考图，Skill 也会补画缺少的角色动作和道具状态，设计主题界面和招牌字体。经营面包店时，看一眼烤箱就知道面包烤好了没有。
+**v1.8.0 更新 · 一句话开始做游戏。** 模型根据题意补齐玩法，先按类型和候选项目逐层筛选参考图，再核对实际画面。试玩报告对比简单操作和主动策略，检查触控范围、知识与素材的实际用途。
 
 **打开 `index.html` 就能玩。** 新做的本地游戏默认用浏览器直接打开，无需安装包。指定平台或已有项目沿用对应启动方式。交付还包括源码和 `PROGRESS.html`，报告列出原档参考图、任务、逐关变化、实测、返修与缺口。
 
@@ -100,7 +100,7 @@ For video game development tasks, including research, design, planning, art dire
 
 交付正式评审稿时，AI 应核对最终 HTML、版本及同目录的凭据，分享核验过的原件。未经核验的草案只供阅读，正式开发仍需用户明确确认。
 
-[下载 v1.7.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.7.0.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#skills) · [历史版 v1.6.2](skills/uten-game-dev-v1.6.2.zip) · [v1.5.0](skills/uten-game-dev-v1.5.0.zip)
+[下载 v1.8.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.8.0.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#skills) · [历史版 v1.7.0](skills/uten-game-dev-v1.7.0.zip) · [v1.5.0](skills/uten-game-dev-v1.5.0.zip)
 
 开发报告用一张低清总览展示关键界面，与素材库参考逐屏对照。确认后先试装授权素材，再一次汇总缺件，跨屏合图。实机出现网页式卡片、默认按钮或整图热点时只能交付原型。3D 项目还会按需规划建模设定、材质贴图、环境、特效和界面分件，并核对实际模型和材质槽。
 
@@ -126,8 +126,8 @@ For video game development tasks, including research, design, planning, art dire
 
 ```text
 检查客户端能否加载本地 uten-game-dev，能用就启用它。即使未识别，也请单独测试 UTen MCP。
-只调用 list_skills(query="game feel", limit=3)，再用实际命中的技能名调用 get_skill(name=...)。
-确认正文非空，分别报告 MCP 连接、Skill 识别、两次调用的结果，给出技能名和一条建议。
+只调用 list_skills(query="game feel", limit=3)，再调用 get_catalog(dimension="genre")。
+确认两个目录有结果，分别报告 MCP 连接、Skill 识别、两次调用的结果，给出技能名和一种游戏类型。
 没有验证的项目要明确标出。不要重新安装或调用付费工具。
 ```
 
@@ -142,7 +142,7 @@ For video game development tasks, including research, design, planning, art dire
 | 只改结算页，让窄屏手机上的主按钮更好点。 | 单页布局、按钮主次、交互状态和窄屏适配建议。 |
 | 找三个弓手素材，先看授权，暂不下载。 | 素材编号、用途和待核实的许可。 |
 
-策划和参考检索等可能消耗积分，一条需求可能调用多个工具。详见[计费说明](https://game.uten.cn/pricing)。
+目录检索免费，取得策划和目标详情等可能消耗积分，一条需求可能调用多个工具。详见[计费说明](https://game.uten.cn/pricing)。
 
 ## 手动添加服务
 
@@ -199,7 +199,7 @@ claude mcp add --transport http UTen-Game-MCP https://game.uten.cn/mcp
 
 ![红色赛车驶向雪山赛道的终点旗](docs/finish-line.webp)
 
-**玩家刚打破个人纪录，领奖时却断网了。** 怎样让他既看清新成绩，又知道奖励有没有到账？下面三条提示词可以在同一段对话里依次使用。检索和设计规划会用到积分。
+**玩家刚打破个人纪录，领奖时却断网了。** 怎样让他既看清新成绩，又知道奖励有没有到账？下面三条提示词可以在同一段对话里依次使用。筛选候选免费，取得设计方案会用到积分。
 
 **第一步 · 找同类游戏的做法**
 
@@ -263,7 +263,7 @@ claude mcp add --transport http UTen-Game-MCP https://game.uten.cn/mcp
 
 ## 积分、接口与常见问题
 
-- **哪些操作免费？** 连接、列出工具、查询行业 Skills、动效视频和素材包不扣 UTen 积分。游戏与界面检索、读取规格、设计规划等按工具调用计费，一次对话可能调用多次。[查看计费与估算](https://game.uten.cn/pricing?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#features)
+- **哪些操作免费？** 连接、查目录、逐层筛选候选均免费。取得具体策划、布局、按钮、原图、统计分析、引擎指导、行业技能正文或可用的素材和动效链接，每次工具调用扣 1 分。无匹配、失败、仅澄清免费，一次对话可能调用多次。[查看计费与估算](https://game.uten.cn/pricing?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#features)
 - **怎样接入自己的程序？** 查看 [Python 示例与 15 组工具参数](examples/README.md)。完整工具和输入格式以连接后 `tools/list` 的返回为准。
 - **授权失败或出现 401？** 检查地址末尾的 `/mcp`，移除这项服务旧的手动令牌设置，重新登录。可在[安装页](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp)查看连接状态。
 - **出现 429？** 按 `Retry-After` 指示的时间等待后重试。

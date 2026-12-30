@@ -43,7 +43,7 @@ UTen is a hosted MCP server. **No clone or local deployment is required.** The w
 The local Skill is optional. [Connect the server](#manual-mcp-setup) at `https://game.uten.cn/mcp` over Streamable HTTP, approve OAuth in your browser and try this free check. It works without a ZIP or project rules.
 
 ```text
-Use only UTen MCP. Call list_skills(query="game feel", limit=3), then get_skill(name=...) with the best matching name from the result. Give me one way to make late jumps more forgiving. Skip installation and paid tools.
+Use only UTen MCP. Call list_skills(query="game feel", limit=3), then get_catalog(dimension="genre"). Report one returned skill name and one genre. Skip installation and paid tools.
 ```
 
 For a game plan, use `plan_game_design`. For a single screen, use `plan_ui_kit`. Standard tool charges apply. Try this with the connected MCP server.
@@ -60,10 +60,10 @@ Set up UTen Game MCP, the official Skill and the short project rule in this game
 1. Connect UTen-Game-MCP via Streamable HTTP at https://game.uten.cn/mcp
 Reuse an existing connection by URL (including "uten"). Do not replace a conflicting entry. Let me approve OAuth in the browser. Never ask for credentials in chat.
 
-2. Use uten-game-dev v1.7.0. Reuse an identical version. If missing or outdated, download
-https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.7.0.zip
+2. Use uten-game-dev v1.8.0. Reuse an identical version. If missing or outdated, download
+https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.8.0.zip
 Verify SHA-256 before extraction. Reject mismatches.
-f7add5baf7a999bcc054bb69d9a916729ee364ae0e7e2ab562aa04b48aa599bd
+42249ddf69d3033bb6842f07b774fd43e717da7c57007f8efc917584e2d04931
 Install only uten-game-dev/SKILL.md, uten-game-dev/agents/openai.yaml, uten-game-dev/references/scene-art.md, uten-game-dev/scripts/game_progress.py, uten-game-dev/scripts/icon_sheet.py and uten-game-dev/scripts/playtest_game.py under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
 
 3. After verifying the Skill, merge this block once into AGENTS.md at the project root. For Claude Code use CLAUDE.md and change .agents/ to .claude/ in the path. For other importers use the installed Skill name in supported project instructions. Create the file if missing. Preserve unrelated rules, skip an identical block, and ask before resolving a conflict. Never change global instructions.
@@ -71,10 +71,10 @@ Install only uten-game-dev/SKILL.md, uten-game-dev/agents/openai.yaml, uten-game
 
 For video game development tasks, including research, design, planning, art direction, UI, game feel, implementation and review, first read `.agents/skills/uten-game-dev/SKILL.md` and use its relevant workflow. Skip this for unrelated work and local-only requests.
 
-4. Refresh discovery. Even if local steps are unsupported, still test MCP. Use only these free tools. Call list_skills(query="game feel", limit=3), then get_skill(name=...) with the best exact skills[].name returned. Require nonempty instructions. Report the connection, local Skill version and detection, project rule, both calls, returned name and one tip separately. Mark blocked items unverified. If a new chat is needed, provide the free check to resume there.
+4. Refresh discovery. Even if local steps are unsupported, still test MCP. Use only these free tools. Call list_skills(query="game feel", limit=3), then get_catalog(dimension="genre"). Check both directories for results. Report the connection, local Skill version and detection, project rule, both calls, returned skill name and one genre separately. Mark blocked items unverified. If a new chat is needed, provide the free check to resume there.
 ```
 
-**Check automatic use in a new chat.** Try “I keep missing jumps when I press a little late. Use only free guidance and give me two settings to try.” Look for the local Skill read and a free game-feel lookup. A connection check alone cannot verify future automatic use.
+**Check automatic use in a new chat.** Try “What game-feel guides are available? Just list the names for free.” Look for the local Skill read and a free game-feel lookup. A connection check alone cannot verify future automatic use.
 
 [Short AGENTS.md block](skills/AGENTS.snippet.md) · [Free verification and manual setup](#manual-installation-if-needed)
 
@@ -82,7 +82,7 @@ For video game development tasks, including research, design, planning, art dire
 
 Keep the game design when a catalog match is missing. Document the art and on-screen evidence for each upgrade.
 
-**New in v1.7.0 · Draw the playable scene first.** Even with reference images, the Skill fills in missing character poses and object states, then designs a themed interface and custom title lettering. In a bakery, you can tell when the bread is ready by looking at the oven.
+**New in v1.8.0 · Start with one sentence.** The agent fills in missing rules, narrows the reference catalogue by genre and project, and checks the chosen layouts against actual pictures. The play report compares basic and deliberate play, touch targets and the use of knowledge and assets.
 
 **Open `index.html` to play.** New local games run directly in a browser by default, with no installer required. If you specify a platform or bring an existing project, the Skill follows its launch workflow. You also get the source and `PROGRESS.html` with reference images, tasks, level changes, hands-on tests, repairs and remaining gaps.
 
@@ -100,7 +100,7 @@ Each screen uses its matching reference image and layout regions when available.
 
 For a formal design review, use the original exported HTML. The handoff checks that the file you see matches the report receipt and revision. An unchecked draft does not authorize implementation.
 
-[Download v1.7.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.7.0.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#skills) · [Previous release v1.6.2](skills/uten-game-dev-v1.6.2.zip) · [v1.5.0](skills/uten-game-dev-v1.5.0.zip)
+[Download v1.8.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.8.0.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#skills) · [Previous release v1.7.0](skills/uten-game-dev-v1.7.0.zip) · [v1.5.0](skills/uten-game-dev-v1.5.0.zip)
 
 For a new game, review the supplied references and all key screens in one overview. After approval, try licensed assets first and batch the remaining artwork across screens. Check actual gameplay frames and illustrated controls before reporting a finished UI. For 3D games, plan texture, lighting and VFX needs alongside real model and material checks.
 
@@ -127,8 +127,8 @@ Skip this section if the automated check passed.
 ```text
 Check if the client can load the local uten-game-dev Skill. Use it if available.
 Test UTen MCP even if the Skill is missing. Only call list_skills(query="game feel", limit=3)
-and get_skill(name=...) with the best returned name. Check for nonempty content.
-Report MCP status, local Skill version and detection, the project rule and both calls, the returned name and one tip.
+and get_catalog(dimension="genre"). Check both directories for results.
+Report MCP status, local Skill version and detection, the project rule and both calls, the returned skill name and one genre.
 Flag anything unverified. No paid tools or installation.
 ```
 
@@ -143,7 +143,7 @@ Check the tool history for **both** calls and a returned name such as `game-feel
 | “Only redesign my results screen for a narrow phone.” | A single-screen layout with actions and states. |
 | “List three archer assets and check the licenses before downloading.” | Asset IDs and any gaps in usage rights. |
 
-Planning and reference searches can cost credits. One request may use several tools. See [pricing](https://game.uten.cn/pricing) before expanding the scope.
+Directory searches are free. Plans and requested details can cost credits. One request may use several tools. See [pricing](https://game.uten.cn/pricing) before expanding the scope.
 
 ## Manual MCP setup
 
@@ -200,7 +200,7 @@ Open `/mcp` in Claude Code and select the server to authenticate. For team setti
 
 ![A red rally car approaching the checkered flag on a mountain road](docs/finish-line.webp)
 
-**A player sets a personal best, then goes offline while claiming a reward.** How do you celebrate the record and make it clear whether the reward arrived? Try these prompts in the same conversation. Screen search and UI planning use credits.
+**A player sets a personal best, then goes offline while claiming a reward.** How do you celebrate the record and make it clear whether the reward arrived? Try these prompts in the same conversation. Screen search is free. UI planning uses credits.
 
 **1. Compare existing games**
 
@@ -268,7 +268,7 @@ Engine guides cover **Unity, Unreal Engine, Cocos Creator, Godot, LayaAir, GameM
 
 ## Usage and troubleshooting
 
-- **What is free?** Connecting, listing tools, and browsing skills, motion references, and asset packs cost no UTen credits. Game and screen search, specs, and design planning are metered per tool call. One prompt may trigger several calls. [Check pricing and usage examples](https://game.uten.cn/pricing?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#features).
+- **What is free?** Connecting, browsing directories and filtering candidates are free. Delivering a plan, layout, button set, image, analysis, engine guidance, industry guide or usable asset/video link costs one credit per call. Empty results, clarification and failures are free. One prompt may trigger several calls. [Check pricing and usage examples](https://game.uten.cn/pricing?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#features).
 - **Building your own client?** See the [Python quickstart and 15 tool examples](examples/README.md). Use `tools/list` for the current input schemas.
 - **No sign-in prompt or HTTP 401?** Check the `/mcp` suffix and remove any old manual token for this service before switching to OAuth. Reconnect and check the [installation page](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en).
 - **HTTP 429?** Wait for the interval in `Retry-After` before retrying.

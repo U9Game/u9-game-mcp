@@ -1,7 +1,7 @@
 interface:
   display_name: "UTen Game Development"
   short_description: "Create complete playable games with UTen art and gameplay knowledge"
-  default_prompt: "Use $uten-game-dev to make an original game with a directly playable browser entry by default. Check UTen knowledge and assets, test the game and deliver its progress report."
+  default_prompt: "Use $uten-game-dev to make an original game with a directly playable browser entry by default. Choose missing rules, browse UTen references by genre and project, use knowledge and assets, compare play strategies and deliver the tested game and progress report."
 
 dependencies:
   tools:
