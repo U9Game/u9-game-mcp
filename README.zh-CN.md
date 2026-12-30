@@ -74,7 +74,7 @@ U9 通过模型上下文协议（MCP）把游戏参考图和引擎指南接入 A
 按地址复用已有连接。若旧连接（UTen-Game-MCP 或 uten）指向其他地址，先向我确认再更新地址并保留名称。遇到同名冲突不要覆盖。由我在浏览器中确认 OAuth，不要在聊天中索要密码或令牌。
 
 2. 使用 uten-game-dev v1.8.1。相同版本直接复用。缺少或过旧时下载官方包
-https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.8.1.zip
+https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/uten-game-dev-v1.8.1.zip
 解压前核对 SHA-256，不一致就停止安装并报告。
 c12a610e58a370e9d7ce24f6fe16ab1a90c083a2e78cc8b91ad075f4dd8e6cc2
 只安装 uten-game-dev/SKILL.md、uten-game-dev/agents/openai.yaml、uten-game-dev/references/scene-art.md、uten-game-dev/scripts/game_progress.py、uten-game-dev/scripts/icon_sheet.py 和 uten-game-dev/scripts/playtest_game.py。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
@@ -113,7 +113,7 @@ For video game development tasks, including research, design, planning, art dire
 
 交付正式评审稿时，AI 应核对最终 HTML、版本及同目录的凭据，分享核验过的原件。未经核验的草案只供阅读，正式开发仍需用户明确确认。
 
-[下载 v1.8.1](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.8.1.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#skills) · [历史版 v1.8.0](skills/uten-game-dev-v1.8.0.zip)
+[下载 v1.8.1](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.8.1.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#skills) · [历史版 v1.8.0](skills/uten-game-dev-v1.8.0.zip)
 
 开发报告用一张低清总览展示关键界面，与素材库参考逐屏对照。确认后先试装授权素材，再一次汇总缺件，跨屏合图。实机出现网页式卡片、默认按钮或整图热点时只能交付原型。3D 项目还会按需规划建模设定、材质贴图、环境、特效和界面分件，并核对实际模型和材质槽。
 

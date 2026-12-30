@@ -74,7 +74,7 @@ Set up U9 Game Development MCP, the official Skill and the short project rule in
 Reuse the connection by URL. If UTen-Game-MCP or uten points elsewhere, ask before changing the endpoint and preserve its name. Never overwrite a conflicting entry. Let me approve OAuth in the browser. Never ask for credentials in chat.
 
 2. Use uten-game-dev v1.8.1. Reuse an identical version. If missing or outdated, download
-https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.8.1.zip
+https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/uten-game-dev-v1.8.1.zip
 Verify SHA-256 before extraction. Reject mismatches.
 c12a610e58a370e9d7ce24f6fe16ab1a90c083a2e78cc8b91ad075f4dd8e6cc2
 Install only uten-game-dev/SKILL.md, uten-game-dev/agents/openai.yaml, uten-game-dev/references/scene-art.md, uten-game-dev/scripts/game_progress.py, uten-game-dev/scripts/icon_sheet.py and uten-game-dev/scripts/playtest_game.py under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
@@ -113,7 +113,7 @@ Each screen uses its matching reference image and layout regions when available.
 
 For a formal design review, use the original exported HTML. The handoff checks that the file you see matches the report receipt and revision. An unchecked draft does not authorize implementation.
 
-[Download v1.8.1](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.8.1.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#skills) · [Previous release v1.8.0](skills/uten-game-dev-v1.8.0.zip)
+[Download v1.8.1](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.8.1.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#skills) · [Previous release v1.8.0](skills/uten-game-dev-v1.8.0.zip)
 
 For a new game, review the supplied references and all key screens in one overview. After approval, try licensed assets first and batch the remaining artwork across screens. Check actual gameplay frames and illustrated controls before reporting a finished UI. For 3D games, plan texture, lighting and VFX needs alongside real model and material checks.
 
