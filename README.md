@@ -47,7 +47,7 @@ These illustrations show design examples. [See the annotated layouts on U9 →](
 
 U9 connects your AI client to game references and engine guides through the Model Context Protocol (MCP). **No clone or local deployment is required.** Add `U9-Game-MCP` using Streamable HTTP, paste the endpoint above and approve OAuth in your browser. The website and demo are in Chinese. Sign-in currently requires a mainland China mobile number that can receive SMS.
 
-**Updating an existing connection?** Keep the name `UTen-Game-MCP` or `uten` and any project references. Update the endpoint to `https://mcp.uuu9.com/mcp`, authorize the new domain and run the free check. One connection is enough.
+**Updating an existing connection?** Keep the current name and project references. Update the endpoint to `https://mcp.uuu9.com/mcp`, authorize the new domain and run the free check. One connection is enough.
 
 [Codex](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#codex) · [Cursor](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#cursor) · [Claude Code](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#claude) · [WorkBuddy](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#workbuddy) · [Google Antigravity](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#antigravity) · [Other MCP clients](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#generic)
 
@@ -71,18 +71,18 @@ Open your game project and paste the following prompt into your AI client. For a
 Set up U9 Game Development MCP, the official Skill and the short project rule in this game project. Then run the free check.
 
 1. Connect U9-Game-MCP via Streamable HTTP at https://mcp.uuu9.com/mcp
-Reuse the connection by URL. If UTen-Game-MCP or uten points elsewhere, ask before changing the endpoint and preserve its name. Never overwrite a conflicting entry. Let me approve OAuth in the browser. Never ask for credentials in chat.
+Reuse the connection by URL. If an existing U9 connection points elsewhere, ask before updating the endpoint and keep its name. Never overwrite a conflicting entry. Let me approve OAuth in the browser. Never ask for credentials in chat.
 
-2. Use uten-game-dev v1.8.1. Reuse an identical version. If missing or outdated, download
-https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/uten-game-dev-v1.8.1.zip
+2. Use u9-game-dev v1.8.2. Reuse an identical version. If missing or outdated, download
+https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.8.2.zip
 Verify SHA-256 before extraction. Reject mismatches.
-c12a610e58a370e9d7ce24f6fe16ab1a90c083a2e78cc8b91ad075f4dd8e6cc2
-Install only uten-game-dev/SKILL.md, uten-game-dev/agents/openai.yaml, uten-game-dev/references/scene-art.md, uten-game-dev/scripts/game_progress.py, uten-game-dev/scripts/icon_sheet.py and uten-game-dev/scripts/playtest_game.py under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
+2d5785e3bb97716f8cc7414bcd059c8f8d31bd935ac93e006113d8e87505ce3c
+Install only u9-game-dev/SKILL.md, u9-game-dev/agents/openai.yaml, u9-game-dev/references/scene-art.md, u9-game-dev/scripts/game_progress.py, u9-game-dev/scripts/icon_sheet.py and u9-game-dev/scripts/playtest_game.py under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
 
-3. After verifying the Skill, merge this block once into AGENTS.md at the project root. For Claude Code use CLAUDE.md and change .agents/ to .claude/ in the path. For other importers use the installed Skill name in supported project instructions. Create the file if missing. Preserve unrelated rules, skip an identical rule even under a different heading, and ask before resolving a conflict. Never change global instructions.
+3. After verifying the Skill, merge this block once into AGENTS.md at the project root. If the official rule is already there, update only its Skill path to avoid duplicate triggers. For Claude Code use CLAUDE.md and change .agents/ to .claude/ in the path. For other importers use the installed Skill name in supported project instructions. Create the file if missing. Preserve unrelated rules, skip an identical rule even under a different heading, and ask before resolving a conflict. Never change global instructions.
 ## U9 game development
 
-For video game development tasks, including research, design, planning, art direction, UI, game feel, implementation and review, first read `.agents/skills/uten-game-dev/SKILL.md` and use its relevant workflow. Skip this for unrelated work and local-only requests.
+For video game development tasks, including research, design, planning, art direction, UI, game feel, implementation and review, first read `.agents/skills/u9-game-dev/SKILL.md` and use its relevant workflow. Skip this for unrelated work and local-only requests.
 
 4. Refresh discovery. Even if local steps are unsupported, still test MCP. Use only these free tools. Call list_skills(query="game feel", limit=3), then get_catalog(dimension="genre"). Check both directories for results. Report the connection, local Skill version and detection, project rule, both calls, returned skill name and one genre separately. Mark blocked items unverified. If a new chat is needed, provide the free check to resume there.
 ```
@@ -93,7 +93,7 @@ For video game development tasks, including research, design, planning, art dire
 
 ## Official game development Skill
 
-**New in v1.8.1.** New installations connect to U9 at `mcp.uuu9.com`. Existing project rules continue to use the same `uten-game-dev` Skill name and folder.
+**New in v1.8.2.** The official Skill and folder now use `u9-game-dev`. Existing projects can keep their installation. After an upgrade, point the project rule to the new path.
 
 **Start with one sentence.** The agent fills in missing rules, narrows the reference catalogue by genre and project, and checks the chosen layouts against actual pictures. The play report compares basic and deliberate play, touch targets and the use of knowledge and assets.
 
@@ -113,32 +113,32 @@ Each screen uses its matching reference image and layout regions when available.
 
 For a formal design review, use the original exported HTML. The handoff checks that the file you see matches the report receipt and revision. An unchecked draft does not authorize implementation.
 
-[Download v1.8.1](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.8.1.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#skills) · [Previous release v1.8.0](skills/uten-game-dev-v1.8.0.zip)
+[Download v1.8.2](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.8.2.zip) · [Read SKILL.md](skills/u9-game-dev/SKILL.md) · [Interactive examples](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#skills) · [Previous release v1.8.1](skills/uten-game-dev-v1.8.1.zip)
 
 For a new game, review the supplied references and all key screens in one overview. After approval, try licensed assets first and batch the remaining artwork across screens. Check actual gameplay frames and illustrated controls before reporting a finished UI. For 3D games, plan texture, lighting and VFX needs alongside real model and material checks.
 
-**“Show me three results screens”** starts a reference search. **“Redesign my results screen”** asks for a layout. The optional `uten-game-dev` Skill helps your agent tell these requests apart and use the right tools on your connected U9 MCP server.
+**“Show me three results screens”** starts a reference search. **“Redesign my results screen”** asks for a layout. The optional `u9-game-dev` Skill helps your agent tell these requests apart and use the right tools on your connected U9 MCP server.
 
 ### Manual installation if needed
 
 Skip this section if the automated check passed.
 
-1. Connect and sign in above. Extract the ZIP or copy the [uten-game-dev folder](skills/uten-game-dev) from this repository.
+1. Connect and sign in above. Extract the ZIP or copy the [u9-game-dev folder](skills/u9-game-dev) from this repository.
 2. Place that folder under the skills directory in your game project. Keep `agents/openai.yaml` beside the Skill in its original subfolder.
 3. In Codex, merge the [short project rule](skills/AGENTS.snippet.md) once into the project’s `AGENTS.md`. Keep existing instructions. Reopen the project and try the free check below.
 
 | Client | Verify this file exists relative to the project root | To select the Skill |
 | --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/uten-game-dev/SKILL.md` | `$uten-game-dev` |
-| [Cursor](https://cursor.com/docs/context/skills) | `.agents/skills/uten-game-dev/SKILL.md` | Select `uten-game-dev` in the agent |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/uten-game-dev/SKILL.md` | `/uten-game-dev` |
-| [Antigravity](https://antigravity.google/docs/skills/) | `.agents/skills/uten-game-dev/SKILL.md` | Select `uten-game-dev` |
-| [WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | Import the ZIP via Skills → Add Skill → Upload Skill | Select `uten-game-dev` |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/u9-game-dev/SKILL.md` | `$u9-game-dev` |
+| [Cursor](https://cursor.com/docs/context/skills) | `.agents/skills/u9-game-dev/SKILL.md` | Select `u9-game-dev` in the agent |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/u9-game-dev/SKILL.md` | `/u9-game-dev` |
+| [Antigravity](https://antigravity.google/docs/skills/) | `.agents/skills/u9-game-dev/SKILL.md` | Select `u9-game-dev` |
+| [WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | Import the ZIP via Skills → Add Skill → Upload Skill | Select `u9-game-dev` |
 
 ### Run the free check again after restarting
 
 ```text
-Check if the client can load the local uten-game-dev Skill. Use it if available.
+Check if the client can load the local u9-game-dev Skill. Use it if available.
 Test U9 MCP even if the Skill is missing. Only call list_skills(query="game feel", limit=3)
 and get_catalog(dimension="genre"). Check both directories for results.
 Report MCP status, local Skill version and detection, the project rule and both calls, the returned skill name and one genre.

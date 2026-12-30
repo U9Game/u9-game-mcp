@@ -15,7 +15,7 @@ except ImportError:
     raise unittest.SkipTest("Install Pillow to exercise icon_sheet.py") from None
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/uten-game-dev/scripts/icon_sheet.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/u9-game-dev/scripts/icon_sheet.py"
 SPEC = importlib.util.spec_from_file_location("icon_sheet", SCRIPT)
 sheet = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(sheet)

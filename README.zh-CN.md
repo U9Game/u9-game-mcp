@@ -47,7 +47,7 @@ https://mcp.uuu9.com/mcp
 
 U9 通过模型上下文协议（MCP）把游戏参考图和引擎指南接入 AI 客户端，**无需克隆仓库或部署服务。** 新增服务时填 `U9-Game-MCP`，传输方式选 Streamable HTTP，复制上方地址并在浏览器中确认 OAuth。登录需要能接收短信的中国大陆手机号。
 
-**升级已有连接。** 如果已经配置了 `UTen-Game-MCP` 或 `uten`，保留原名称和项目引用。将该连接的地址更新为 `https://mcp.uuu9.com/mcp`，重新授权并运行免费自检。无需再建一个连接。
+**升级已有连接。** 保留原连接名称和项目引用。将地址更新为 `https://mcp.uuu9.com/mcp`，重新授权并运行免费自检。无需再建一个连接。
 
 [Codex](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#codex) · [Cursor](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#cursor) · [Claude Code](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#claude) · [WorkBuddy](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#workbuddy) · [Google Antigravity](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#antigravity) · [其他 MCP 客户端](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#generic)
 
@@ -71,18 +71,18 @@ U9 通过模型上下文协议（MCP）把游戏参考图和引擎指南接入 A
 请在这个游戏项目中连接 U9 游戏开发 MCP、安装官方 Skill 并加入简短项目指引，完成后自动免费自检。
 
 1. 通过 Streamable HTTP 连接 U9-Game-MCP，地址为 https://mcp.uuu9.com/mcp
-按地址复用已有连接。若旧连接（UTen-Game-MCP 或 uten）指向其他地址，先向我确认再更新地址并保留名称。遇到同名冲突不要覆盖。由我在浏览器中确认 OAuth，不要在聊天中索要密码或令牌。
+按地址复用已有连接。旧连接指向其他地址时，先向我确认再更新地址，并保留原名称。同名冲突不要覆盖。由我在浏览器中确认 OAuth，不要在聊天中索要密码或令牌。
 
-2. 使用 uten-game-dev v1.8.1。相同版本直接复用。缺少或过旧时下载官方包
-https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/uten-game-dev-v1.8.1.zip
+2. 使用 u9-game-dev v1.8.2。相同版本直接复用。缺少或过旧时下载官方包
+https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.8.2.zip
 解压前核对 SHA-256，不一致就停止安装并报告。
-c12a610e58a370e9d7ce24f6fe16ab1a90c083a2e78cc8b91ad075f4dd8e6cc2
-只安装 uten-game-dev/SKILL.md、uten-game-dev/agents/openai.yaml、uten-game-dev/references/scene-art.md、uten-game-dev/scripts/game_progress.py、uten-game-dev/scripts/icon_sheet.py 和 uten-game-dev/scripts/playtest_game.py。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
+2d5785e3bb97716f8cc7414bcd059c8f8d31bd935ac93e006113d8e87505ce3c
+只安装 u9-game-dev/SKILL.md、u9-game-dev/agents/openai.yaml、u9-game-dev/references/scene-art.md、u9-game-dev/scripts/game_progress.py、u9-game-dev/scripts/icon_sheet.py 和 u9-game-dev/scripts/playtest_game.py。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时，先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
 
-3. 确认 Skill 可用后，把下方规则合并到项目根目录的 AGENTS.md，仅添加一次。文件缺失就新建，保留其他规则。若已有指向同一 Skill 的相同规则，只是标题不同，不要重复添加。有冲突先问我。Claude Code 使用 CLAUDE.md，同时将下方路径的 .agents/ 换成 .claude/。通过客户端导入时，在支持的项目指令中按已安装的技能名引用。不要修改全局设置。
+3. 确认 Skill 可用后，把下方规则合并到项目根目录的 AGENTS.md，仅添加一次。若已有官方旧规则，只更新其中的 Skill 路径，避免重复触发。文件缺失就新建，保留其他规则。若已有指向同一 Skill 的相同规则，只是标题不同，不要重复添加。有冲突先问我。Claude Code 使用 CLAUDE.md，同时将下方路径的 .agents/ 换成 .claude/。通过客户端导入时，在支持的项目指令中按已安装的技能名引用。不要修改全局设置。
 ## U9 game development
 
-For video game development tasks, including research, design, planning, art direction, UI, game feel, implementation and review, first read `.agents/skills/uten-game-dev/SKILL.md` and use its relevant workflow. Skip this for unrelated work and local-only requests.
+For video game development tasks, including research, design, planning, art direction, UI, game feel, implementation and review, first read `.agents/skills/u9-game-dev/SKILL.md` and use its relevant workflow. Skip this for unrelated work and local-only requests.
 
 4. 刷新发现结果。即使不支持本地安装，也要测试 MCP。只用免费工具，先调用 list_skills(query="game feel", limit=3)，再调用 get_catalog(dimension="genre")，确认两个目录有返回结果。分别报告连接状态、本地 Skill 版本和识别情况、项目指引、两次调用、实际技能名及一种游戏类型。受阻项标为未验证。必须新开对话时给出继续自检的指令。
 ```
@@ -93,7 +93,7 @@ For video game development tasks, including research, design, planning, art dire
 
 ## 官方游戏开发 Skill
 
-**v1.8.1 更新。** 新安装使用游久网的服务地址，技能名和项目目录沿用 `uten-game-dev`，原有项目指引可以继续使用。
+**v1.8.2 更新。** 技能名和目录统一为 `u9-game-dev`。已有项目可保留旧安装，升级后将项目指引指向新路径。
 
 **一句话开始做游戏。** 模型根据题意补齐玩法，先按类型和候选项目逐层筛选参考图，再核对实际画面。试玩报告对比简单操作和主动策略，检查触控范围、知识与素材的实际用途。
 
@@ -113,32 +113,32 @@ For video game development tasks, including research, design, planning, art dire
 
 交付正式评审稿时，AI 应核对最终 HTML、版本及同目录的凭据，分享核验过的原件。未经核验的草案只供阅读，正式开发仍需用户明确确认。
 
-[下载 v1.8.1](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.8.1.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#skills) · [历史版 v1.8.0](skills/uten-game-dev-v1.8.0.zip)
+[下载 v1.8.2](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.8.2.zip) · [阅读 SKILL.md](skills/u9-game-dev/SKILL.md) · [官网交互示例](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#skills) · [历史版 v1.8.1](skills/uten-game-dev-v1.8.1.zip)
 
 开发报告用一张低清总览展示关键界面，与素材库参考逐屏对照。确认后先试装授权素材，再一次汇总缺件，跨屏合图。实机出现网页式卡片、默认按钮或整图热点时只能交付原型。3D 项目还会按需规划建模设定、材质贴图、环境、特效和界面分件，并核对实际模型和材质槽。
 
-**“找三张结算页参考”** 会先查询归档，**“帮我改结算页”** 则需要一份布局方案。安装 `uten-game-dev` 后，AI 可以根据你的需求选择已连接的 U9 MCP 工具。
+**“找三张结算页参考”** 会先查询归档，**“帮我改结算页”** 则需要一份布局方案。安装 `u9-game-dev` 后，AI 可以根据你的需求选择已连接的 U9 MCP 工具。
 
 ### 需要手动安装时
 
 自动安装并自检成功后，跳过此节即可。
 
-1. 按上方说明连接并登录 MCP。解压下载包，或直接复制仓库里的 [uten-game-dev 文件夹](skills/uten-game-dev)。
+1. 按上方说明连接并登录 MCP。解压下载包，或直接复制仓库里的 [u9-game-dev 文件夹](skills/u9-game-dev)。
 2. 把整个文件夹放进游戏项目对应的技能目录，保留其中的 `agents/openai.yaml`。
 3. 以 Codex 为例，把[简短指引](skills/AGENTS.snippet.md)合并到项目根目录的 `AGENTS.md`，保留已有规则，仅添加一次。重新打开项目，新建对话，发送下方免费自检指令。
 
 | 客户端 | 相对项目根目录，确认文件在这里 | 手动选中 |
 | --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/uten-game-dev/SKILL.md` | `$uten-game-dev` |
-| [Cursor](https://cursor.com/docs/context/skills) | `.agents/skills/uten-game-dev/SKILL.md` | 在 Agent 中选择 `uten-game-dev` |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/uten-game-dev/SKILL.md` | `/uten-game-dev` |
-| [Antigravity](https://antigravity.google/docs/skills/) | `.agents/skills/uten-game-dev/SKILL.md` | 选择 `uten-game-dev` |
-| [WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | 在「技能 → 添加技能 → 上传技能」导入 ZIP | 选择 `uten-game-dev` |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/u9-game-dev/SKILL.md` | `$u9-game-dev` |
+| [Cursor](https://cursor.com/docs/context/skills) | `.agents/skills/u9-game-dev/SKILL.md` | 在 Agent 中选择 `u9-game-dev` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/u9-game-dev/SKILL.md` | `/u9-game-dev` |
+| [Antigravity](https://antigravity.google/docs/skills/) | `.agents/skills/u9-game-dev/SKILL.md` | 选择 `u9-game-dev` |
+| [WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | 在「技能 → 添加技能 → 上传技能」导入 ZIP | 选择 `u9-game-dev` |
 
 ### 重启后单独免费自检
 
 ```text
-检查客户端能否加载本地 uten-game-dev，能用就启用它。即使未识别，也请单独测试 U9 MCP。
+检查客户端能否加载本地 u9-game-dev，能用就启用它。即使未识别，也请单独测试 U9 MCP。
 只调用 list_skills(query="game feel", limit=3)，再调用 get_catalog(dimension="genre")。
 确认两个目录有结果，分别报告 MCP 连接、Skill 识别、两次调用的结果，给出技能名和一种游戏类型。
 没有验证的项目要明确标出。不要重新安装或调用付费工具。

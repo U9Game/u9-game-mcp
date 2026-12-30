@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/uten-game-dev/scripts/game_progress.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/u9-game-dev/scripts/game_progress.py"
 PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
 RAW = base64.b64decode(PNG)
 SHA = hashlib.sha256(RAW).hexdigest()

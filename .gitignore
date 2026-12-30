@@ -62,3 +62,16 @@
 !/skills/uten-game-dev/scripts/visual_trace.py
 !/examples/test_visual_trace.py
 !/docs/u9-game-mcp.png
+
+!/skills/u9-game-dev/
+!/skills/u9-game-dev/agents/
+!/skills/u9-game-dev/references/
+!/skills/u9-game-dev/scripts/
+!/skills/u9-game-dev/SKILL.md
+!/skills/u9-game-dev/agents/openai.yaml
+!/skills/u9-game-dev/references/scene-art.md
+!/skills/u9-game-dev/scripts/game_progress.py
+!/skills/u9-game-dev/scripts/icon_sheet.py
+!/skills/u9-game-dev/scripts/playtest_game.py
+!/skills/u9-game-dev-v1.8.2.zip
+!/examples/test_skill_bundle.py
