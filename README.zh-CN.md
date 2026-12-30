@@ -73,11 +73,11 @@ U9 通过模型上下文协议（MCP）把游戏参考图和引擎指南接入 A
 1. 通过 Streamable HTTP 连接 U9-Game-MCP，地址为 https://mcp.uuu9.com/mcp
 按地址复用已有连接。旧连接指向其他地址时，先向我确认再更新地址，并保留原名称。同名冲突不要覆盖。由我在浏览器中确认 OAuth，不要在聊天中索要密码或令牌。
 
-2. 使用 u9-game-dev v1.9.1。相同版本直接复用。缺少或过旧时下载官方包
-https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.9.1.zip
+2. 使用 u9-game-dev v1.10.0。相同版本直接复用。缺少或过旧时下载官方包
+https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.10.0.zip
 解压前核对 SHA-256，不一致就停止安装并报告。
-aa3d0c1eb749ec7dcfe596a2ba518579ef89f5888021a40c01ec5a2ba7a4b0b4
-只安装 u9-game-dev/SKILL.md、u9-game-dev/agents/openai.yaml、u9-game-dev/references/scene-art.md、u9-game-dev/scripts/game_progress.py、u9-game-dev/references/visual-trace.md、u9-game-dev/scripts/visual_trace.py、u9-game-dev/scripts/icon_sheet.py 和 u9-game-dev/scripts/playtest_game.py。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时，先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
+35c58beda4a6386af3bf6c11c48829f70349e21df77a9a1ce75dd2b15e9d669e
+只安装 u9-game-dev/SKILL.md、u9-game-dev/agents/openai.yaml、u9-game-dev/references/scene-art.md、u9-game-dev/scripts/game_progress.py、u9-game-dev/references/visual-trace.md、u9-game-dev/scripts/visual_trace.py、u9-game-dev/scripts/icon_sheet.py、u9-game-dev/references/playable-challenges.md、u9-game-dev/scripts/check_routes.py 和 u9-game-dev/scripts/playtest_game.py。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时，先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
 
 3. 确认 Skill 可用后，把下方规则合并到项目根目录的 AGENTS.md，仅添加一次。若已有官方旧规则，只更新其中的 Skill 路径，避免重复触发。文件缺失就新建，保留其他规则。若已有指向同一 Skill 的相同规则，只是标题不同，不要重复添加。有冲突先问我。Claude Code 使用 CLAUDE.md，同时将下方路径的 .agents/ 换成 .claude/。通过客户端导入时，在支持的项目指令中按已安装的技能名引用。不要修改全局设置。
 ## U9 game development
@@ -92,6 +92,8 @@ For video game development tasks, including research, design, planning, art dire
 [查看简短的 AGENTS.md 指引](skills/AGENTS.snippet.md)
 
 ## 官方游戏开发 Skill
+
+**v1.10.0 更新。** 从关卡状态图找出无法继续通关的分支，输出最短复现步骤。新增 [关卡与战斗指南](skills/u9-game-dev/references/playable-challenges.md)，覆盖敌人追踪、Boss 闪避时机、隔墙命中和特效遮挡。检查器可离线使用，仍需在游戏中复测。
 
 **新建项目在生图前核对免费检索回执。本地交付与积分授权分别判断。离线或仅可免费查询时仍核对原创构图稿和实机采用情况。**
 
@@ -115,7 +117,7 @@ For video game development tasks, including research, design, planning, art dire
 
 交付正式评审稿时，AI 应核对最终 HTML、版本及同目录的凭据，分享核验过的原件。未经核验的草案只供阅读，正式开发仍需用户明确确认。
 
-[下载 v1.9.1](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.9.1.zip) · [阅读 SKILL.md](skills/u9-game-dev/SKILL.md) · [官网交互示例](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#skills) · [历史版 v1.8.2](skills/u9-game-dev-v1.8.2.zip)
+[下载 v1.10.0](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.10.0.zip) · [阅读 SKILL.md](skills/u9-game-dev/SKILL.md) · [官网交互示例](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#skills) · [历史版 v1.9.1](skills/u9-game-dev-v1.9.1.zip)
 
 开发报告用一张低清总览展示关键界面，与素材库参考逐屏对照。确认后先试装授权素材，再一次汇总缺件，跨屏合图。实机出现网页式卡片、默认按钮或整图热点时只能交付原型。3D 项目还会按需规划建模设定、材质贴图、环境、特效和界面分件，并核对实际模型和材质槽。
 
