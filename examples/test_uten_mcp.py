@@ -1,9 +1,11 @@
-"""Offline billing checks for the Python quickstart. No credentials or SDK required."""
+"""Offline checks for the Python quickstart. No credentials or SDK required."""
 
 import io
 import json
+import os
 import re
 import sys
+import tomllib
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -28,6 +30,28 @@ def genre_page():
 
 
 class QuickstartTests(unittest.TestCase):
+    def test_client_configs_share_the_u9_endpoint(self):
+        clients = Path(__file__).resolve().parents[1] / "clients"
+        name = "U9-Game-MCP"
+        self.assertEqual(uten_mcp.ENDPOINT, "https://mcp.uuu9.com/mcp")
+        with (clients / "codex.toml").open("rb") as source:
+            self.assertEqual(
+                tomllib.load(source)["mcp_servers"][name]["url"], uten_mcp.ENDPOINT
+            )
+        for filename in ("cursor.json", "claude-code.json"):
+            config = json.loads((clients / filename).read_text(encoding="utf-8"))
+            self.assertEqual(config["mcpServers"][name]["url"], uten_mcp.ENDPOINT)
+
+    def test_u9_token_takes_priority_over_legacy_setting(self):
+        with (
+            patch.dict(os.environ, {"UTEN_MCP_TOKEN": "legacy"}, clear=True),
+            patch.object(uten_mcp.getpass, "getpass") as prompt,
+        ):
+            self.assertEqual(uten_mcp.read_token(), "legacy")
+            os.environ["U9_MCP_TOKEN"] = " current "
+            self.assertEqual(uten_mcp.read_token(), "current")
+            prompt.assert_not_called()
+
     def test_no_arguments_or_check_only_reads_discovery(self):
         for args in [[], ["--check"]]:
             with (

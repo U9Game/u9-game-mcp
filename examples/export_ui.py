@@ -1,4 +1,4 @@
-"""Export only the UI reference images bound to one saved UTen MCP tool result."""
+"""Export only the UI reference images bound to one saved U9 MCP tool result."""
 
 import argparse
 import base64

@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "UTen-Game-MCP": {
+    "U9-Game-MCP": {
       "type": "http",
-      "url": "https://game.uten.cn/mcp"
+      "url": "https://mcp.uuu9.com/mcp"
     }
   }
 }

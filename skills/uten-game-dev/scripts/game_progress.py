@@ -1006,7 +1006,7 @@ def render(report):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>{title} · 开发进度</title><style>{STYLE}</style></head><body><main>
-<div class="top"><span>UTen　/　游戏开发进度</span><time>{stamp}</time></div>
+<div class="top"><span>U9　/　游戏开发进度</span><time>{stamp}</time></div>
 <div class="hero"><div>{origin}　·　{mode}</div><h1>{title}</h1><p>{esc(base['goal'])}</p>
 {info}<div class="stats">{stats}</div></div>
 <p class="note">计划用于对照，实施与测试结果来自本地记录。脚本仅检查记录和文件，不运行游戏，也不授予开发、验收或发布许可。</p>

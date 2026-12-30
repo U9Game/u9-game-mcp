@@ -10,6 +10,8 @@
 !/docs/uten-mcp-demo.en.srt
 !/docs/uten-preview.webp
 !/docs/scenario-race.webp
+!/docs/scenario-equipment.webp
+!/docs/scenario-puzzle.webp
 !/docs/scenario-hud.webp
 !/docs/scenario-shop.webp
 !/docs/finish-line.webp
@@ -54,3 +56,5 @@
 !/skills/uten-game-dev-v1.7.0.zip
 !/skills/uten-game-dev-v1.8.0.zip
 !/examples/test_uten_mcp.py
+!/skills/uten-game-dev-v1.8.1.zip
+!/docs/u9-game-mcp.png

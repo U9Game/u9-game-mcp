@@ -1,4 +1,4 @@
-# UTen Game MCP
+# U9 Game Development MCP
 
 The English guide is now the repository homepage.
 

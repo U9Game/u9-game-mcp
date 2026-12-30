@@ -1,15 +1,15 @@
 interface:
-  display_name: "UTen Game Development"
-  short_description: "Create complete playable games with UTen art and gameplay knowledge"
-  default_prompt: "Use $uten-game-dev to make an original game with a directly playable browser entry by default. Choose missing rules, browse UTen references by genre and project, use knowledge and assets, compare play strategies and deliver the tested game and progress report."
+  display_name: "U9 Game Development"
+  short_description: "Create complete playable games with U9 art and gameplay knowledge"
+  default_prompt: "Use $uten-game-dev to make an original game with a directly playable browser entry by default. Choose missing rules, browse U9 references by genre and project, use knowledge and assets, compare play strategies and deliver the tested game and progress report."
 
 dependencies:
   tools:
     - type: "mcp"
-      value: "UTen-Game-MCP"
-      description: "UTen Game MCP"
+      value: "U9-Game-MCP"
+      description: "U9 Game MCP"
       transport: "streamable_http"
-      url: "https://game.uten.cn/mcp"
+      url: "https://mcp.uuu9.com/mcp"
 
 policy:
   allow_implicit_invocation: true

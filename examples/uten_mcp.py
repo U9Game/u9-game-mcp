@@ -1,4 +1,4 @@
-"""Check UTen's public MCP discovery or try free directory lookups (Python 3.11+)."""
+"""Check U9's public MCP discovery or try free directory lookups (Python 3.11+)."""
 
 import argparse
 import asyncio
@@ -8,7 +8,7 @@ import os
 import sys
 from urllib.request import urlopen
 
-BASE = "https://game.uten.cn"
+BASE = "https://mcp.uuu9.com"
 ENDPOINT = BASE + "/mcp"
 
 
@@ -89,17 +89,23 @@ async def free_query(client, skills=None, *, self_check=False):
             return
 
 
+def read_token():
+    token = (
+        os.environ.get("U9_MCP_TOKEN")
+        or os.environ.get("UTEN_MCP_TOKEN")
+        or getpass.getpass("U9 personal access token: ")
+    ).strip()
+    if not token:
+        raise ValueError("A U9 token is required.")
+    return token
+
+
 async def query(skills, *, self_check=False):
     import httpx2
     from mcp import Client
     from mcp.client.streamable_http import streamable_http_client
 
-    token = os.environ.get("UTEN_MCP_TOKEN") or getpass.getpass(
-        "UTen personal access token: "
-    )
-    if not token.strip():
-        raise ValueError("A UTen token is required.")
-    headers = {"Authorization": f"Bearer {token.strip()}"}
+    headers = {"Authorization": f"Bearer {read_token()}"}
     async with httpx2.AsyncClient(
         headers=headers, timeout=30, follow_redirects=False
     ) as http:

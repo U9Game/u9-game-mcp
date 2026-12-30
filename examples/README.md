@@ -1,10 +1,10 @@
-# UTen Game MCP · Python quickstart
+# U9 Game Development MCP · Python quickstart
 
 [English guide](../README.md) · [中文接入指南](../README.zh-CN.md) · [Python source](uten_mcp.py)
 
-For Codex, Cursor, or Claude Code, use the [hosted setup guide](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en). The Python example is for developers building an MCP client. Run these commands from the repository root with Python 3.11 or later.
+For Codex, Cursor, or Claude Code, use the [hosted setup guide](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en). The Python example is for developers building an MCP client. Run these commands from the repository root with Python 3.11 or later.
 
-在 AI 客户端中使用时，直接按[官网指引](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp)连接即可。以下示例供开发者在自己的程序中调用 MCP，使用 Python 3.11 或更新版本，从仓库根目录运行。
+在 AI 客户端中使用时，直接按[官网指引](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp)连接即可。以下示例供开发者在自己的程序中调用 MCP，使用 Python 3.11 或更新版本，从仓库根目录运行。
 
 ## 1. Check discovery · 检查服务发现
 
@@ -18,9 +18,9 @@ This checks the public OAuth metadata without a token or extra dependencies. `Di
 
 ## 2. Check free directories · 免费自检与目录查询
 
-Activate a virtual environment, install the SDK, then run any of the commands below. Enter your **UTen personal access token** at the hidden prompt or supply it through `UTEN_MCP_TOKEN`. Find it under **账号中心 → 访问凭证** (Account center → Access credentials). Issuing a replacement invalidates the previous manual token.
+Activate a virtual environment, install the SDK, then run any of the commands below. Enter your **U9 personal access token** at the hidden prompt or set `U9_MCP_TOKEN`. Older scripts can still set `UTEN_MCP_TOKEN`. If both are set, the example uses `U9_MCP_TOKEN`. Find it under **账号中心 → 访问凭证** (Account center → Access credentials). Issuing a replacement invalidates the previous manual token.
 
-激活虚拟环境后安装 SDK，再执行查询。按提示输入 UTen「账号中心 → 访问凭证」中的手动令牌，也可通过环境变量 `UTEN_MCP_TOKEN` 提供。换发令牌会使旧令牌失效。
+激活虚拟环境后安装 SDK，再执行查询。按提示输入 U9「账号中心 → 访问凭证」中的手动令牌，也可通过环境变量 `U9_MCP_TOKEN` 提供。未设置时兼容旧变量 `UTEN_MCP_TOKEN`。换发令牌会使旧令牌失效。
 
 ```sh
 python -m pip install "mcp==2.1.1" "httpx2[socks]>=2.5,<3"
@@ -32,7 +32,7 @@ python examples/uten_mcp.py --skills "game feel"
 - `--self-check` calls `list_skills` and `get_catalog`, then prints one skill name and one game genre. Empty results leave the check incomplete. 免费自检只查这两个目录，分别显示一个技能名和游戏类型。任一结果为空则自检未通过。
 - `--tools` lists available tool names across all pages. 通过 `tools/list` 分页列出可用工具。
 - `--skills` calls `list_skills` once for up to three results. 也支持 `--skills "游戏手感"` 等中文查询。
-- All commands above are free of UTen credit charges. Keep your token out of source files, command arguments, and Git. 以上命令都不扣积分。请勿把令牌写入代码、命令行参数或版本库。
+- All commands above are free of U9 credit charges. Keep your token out of source files, command arguments, and Git. 以上命令都不扣积分。请勿把令牌写入代码、命令行参数或版本库。
 
 ## 3. Tool examples · 常用工具与参数
 
@@ -65,7 +65,7 @@ For a game build, select a genre, then a project matching the intended action an
 
 ### Metered tools · 积分工具
 
-The CLI never runs these calls. Each metered call costs at most **1 credit** when it delivers usable content, even if it returns several images. Empty results, failed requests, no matches and requests for clarification are free. [View pricing](https://game.uten.cn/pricing?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#features).
+The CLI never runs these calls. Each metered call costs at most **1 credit** when it delivers usable content, even if it returns several images. Empty results, failed requests, no matches and requests for clarification are free. [View pricing](https://mcp.uuu9.com/pricing?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#features).
 
 示例脚本不会调用以下计费操作。每次实际获得有效内容最多扣 **1 积分**，一次策划附带多张图仍只计一次。无匹配、空结果、失败或需要澄清时不扣分。
 
