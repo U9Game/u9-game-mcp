@@ -73,10 +73,10 @@ Set up U9 Game Development MCP, the official Skill and the short project rule in
 1. Connect U9-Game-MCP via Streamable HTTP at https://mcp.uuu9.com/mcp
 Reuse the connection by URL. If an existing U9 connection points elsewhere, ask before updating the endpoint and keep its name. Never overwrite a conflicting entry. Let me approve OAuth in the browser. Never ask for credentials in chat.
 
-2. Use u9-game-dev v1.10.0. Reuse an identical version. If missing or outdated, download
-https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.10.0.zip
+2. Use u9-game-dev v1.11.0. Reuse an identical version. If missing or outdated, download
+https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.11.0.zip
 Verify SHA-256 before extraction. Reject mismatches.
-35c58beda4a6386af3bf6c11c48829f70349e21df77a9a1ce75dd2b15e9d669e
+3ae22d3dd6cd60079cf715082efda3b6ace6ba50b503ec65379788c5c31b5f50
 Install only u9-game-dev/SKILL.md, u9-game-dev/agents/openai.yaml, u9-game-dev/references/scene-art.md, u9-game-dev/scripts/game_progress.py, u9-game-dev/references/visual-trace.md, u9-game-dev/scripts/visual_trace.py, u9-game-dev/scripts/icon_sheet.py, u9-game-dev/references/playable-challenges.md, u9-game-dev/scripts/check_routes.py and u9-game-dev/scripts/playtest_game.py under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
 
 3. After verifying the Skill, merge this block once into AGENTS.md at the project root. If the official rule is already there, update only its Skill path to avoid duplicate triggers. For Claude Code use CLAUDE.md and change .agents/ to .claude/ in the path. For other importers use the installed Skill name in supported project instructions. Create the file if missing. Preserve unrelated rules, skip an identical rule even under a different heading, and ask before resolving a conflict. Never change global instructions.
@@ -93,7 +93,9 @@ For video game development tasks, including research, design, planning, art dire
 
 ## Official game development Skill
 
-**New in v1.10.0.** Find a shortest input sequence that strands the player in a level graph. The [playable challenges guide](skills/u9-game-dev/references/playable-challenges.md) covers pursuit, dodge timing, attacks through walls and effects that obscure danger. Run the checker offline and replay its findings in the game.
+**New in v1.11.0.** Use the free `find_best_references` tool to search by action, camera, orientation and screen purpose. The Skill checks the returned pictures and source IDs. It tracks candidates, delivered images and adopted references separately. If a picture is missing, it checks credit authorization before requesting it with `get_screen_image`. See [how to choose and verify references](skills/u9-game-dev/references/visual-trace.md#select-references).
+
+**In v1.10.0.** Find a shortest input sequence that strands the player in a level graph. The [playable challenges guide](skills/u9-game-dev/references/playable-challenges.md) covers pursuit, dodge timing, attacks through walls and effects that obscure danger. Run the checker offline and replay its findings in the game.
 
 **In v1.9.1.** Check the project’s free U9 directory replies before artwork. Local delivery and credit authorization are separate. Keep the build marker private. A free-only or offline build still checks original guide images and on-screen results.
 
@@ -117,7 +119,7 @@ Each screen uses its matching reference image and layout regions when available.
 
 For a formal design review, use the original exported HTML. The handoff checks that the file you see matches the report receipt and revision. An unchecked draft does not authorize implementation.
 
-[Download v1.10.0](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.10.0.zip) · [Read SKILL.md](skills/u9-game-dev/SKILL.md) · [Interactive examples](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#skills) · [Previous release v1.9.1](skills/u9-game-dev-v1.9.1.zip)
+[Download v1.11.0](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.11.0.zip) · [Read SKILL.md](skills/u9-game-dev/SKILL.md) · [Interactive examples](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#skills) · [Previous release v1.10.0](skills/u9-game-dev-v1.10.0.zip) · [v1.9.1](skills/u9-game-dev-v1.9.1.zip)
 
 For a new game, review the supplied references and all key screens in one overview. After approval, try licensed assets first and batch the remaining artwork across screens. Check actual gameplay frames and illustrated controls before reporting a finished UI. For 3D games, plan texture, lighting and VFX needs alongside real model and material checks.
 
@@ -271,7 +273,7 @@ Keep the draft in chat and wait for my approval before building anything.
 
 | Capability | What you can ask for | Example tools |
 | --- | --- | --- |
-| **Game and UI reference library** | Find games by genre, platform, or orientation. Compare combat HUDs, shops, inventories, and results screens with source IDs. | `search_archived_games` · `search_archived_screens` |
+| **Game and UI reference library** | Find games by genre, platform, or orientation. Compare combat HUDs, shops, inventories, and results screens with source IDs. | `find_best_references` · `search_archived_games` · `search_archived_screens` |
 | **Screenshots and design specs** | Inspect component trees, colors, typography, spacing, and nine-slice margins. Request available specs for Web, Cocos, or Unity. | `get_screen_image` · `get_screen_spec` |
 | **Style and interaction analysis** | Identify shared components, trace likely transitions between screens, and compare layout patterns across games. | `get_game_style` · `get_game_flow` · `get_pattern_summary` |
 | **UI planning** | Turn a requirement like “keep the selected item after a failed purchase” into dialog states, button feedback, retry behavior, and acceptance tests. | `plan_ui_kit` |
@@ -284,7 +286,7 @@ Engine guides cover **Unity, Unreal Engine, Cocos Creator, Godot, LayaAir, GameM
 ## Usage and troubleshooting
 
 - **What is free?** Connecting, browsing directories and filtering candidates are free. Delivering a plan, layout, button set, image, analysis, engine guidance, industry guide or usable asset/video link costs one credit per call. Empty results, clarification and failures are free. One prompt may trigger several calls. [Check pricing and usage examples](https://mcp.uuu9.com/pricing?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#features).
-- **Building your own client?** See the [Python quickstart and 15 tool examples](examples/README.md). Use `tools/list` for the current input schemas.
+- **Building your own client?** See the [Python quickstart and 15 tool examples](examples/README.md). This release includes 32 tools. Call `tools/list` to confirm availability and input schemas on your server.
 - **No sign-in prompt or HTTP 401?** Check the `/mcp` suffix and remove any old manual token for this service before switching to OAuth. Reconnect and check the [installation page](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en).
 - **HTTP 429?** Wait for the interval in `Retry-After` before retrying.
 - **Disconnecting?** Open **账号中心 → 访问凭证** (Account center → Access credentials) and revoke the client's grant. Keep tokens out of commits, screenshots, and issues.

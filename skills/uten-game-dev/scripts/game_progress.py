@@ -1080,6 +1080,7 @@ def save_report(out, text):
 
 LOOKUPS = {"genre":"get_catalog","project":"get_catalog","screens":"search_archived_screens",
            "skills":"list_skills","assets":"list_assets"}
+RECEIPT_TOOLS = {**LOOKUPS, "references":"find_best_references"}
 
 
 def local_drawing():
@@ -1102,7 +1103,7 @@ def session(root, create=False):
     if not path.exists():
         return {}
     row = read_json(path)
-    if not isinstance(row,dict) or not re.fullmatch("[a-f0-9]{32}",str(row.get("build_id",""))):
+    if not isinstance(row.get("build_id"), str) or not re.fullmatch("[a-f0-9]{32}", row["build_id"]):
         raise ValueError("Invalid build marker")
     return row
 
@@ -1122,11 +1123,14 @@ def check_lookups(root, has_plan):
         return "须确认检索范围", ["access 须为 connected、free、offline 或 unavailable"]
     found = set()
     issues = []
-    for item in rows(state.get("receipts")):
+    receipts = state.get("receipts")
+    if not isinstance(receipts, list) or len(rows(receipts)) != len(receipts):
+        issues.append("目录回执须为对象数组")
+    for item in rows(receipts):
         step = item.get("step")
-        if (not isinstance(step,str) or step not in LOOKUPS or item.get("tool") != LOOKUPS[step]
+        if (not isinstance(step,str) or step not in RECEIPT_TOOLS or item.get("tool") != RECEIPT_TOOLS[step]
                 or item.get("build_id") != state["build_id"]
-                or not re.fullmatch("[a-f0-9]{64}",str(item.get("result_sha256","")))
+                or not isinstance(item.get("result_sha256"), str) or not re.fullmatch("[a-f0-9]{64}", item["result_sha256"])
                 or type(item.get("count")) is not int or item["count"] < 0):
             issues.append("目录回执与本项目或查询步骤不符")
             continue
@@ -1143,7 +1147,8 @@ def check_lookups(root, has_plan):
     if mode == "free" and (not isinstance(state.get("reason"),str) or not state["reason"].strip()):
         issues.append("记录只使用免费目录的原因")
     scope = "已提供策划" if has_plan else "仅目录，未核验付费交付"
-    return f"本地核对查询回执 {len(found)}/5 · {scope}。回执与采用分开核对", issues
+    extra = " · 已核对选图回执" if "references" in found else ""
+    return f"本地核对查询回执 {len(found.intersection(LOOKUPS))}/5{extra} · {scope}。回执与采用分开核对", issues
 
 
 def main(argv=None):

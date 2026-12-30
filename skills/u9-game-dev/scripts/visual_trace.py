@@ -2,6 +2,7 @@
 import argparse
 import base64
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -38,6 +39,67 @@ def photo(root, name):
         check(im.width * im.height <= 24_000_000 and im.format in {"JPEG","PNG","WEBP"}, "Unsupported image")
         im.verify()
     return {"file":path.relative_to(root).as_posix(),"sha256":asset_hash(root,name)}
+
+
+def screen_blocks(reply):
+    """Allow only the service's single optional installation notice after a delivered image."""
+    blocks = reply.get("content")
+    check(not reply.get("isError") and not reply.get("is_error") and isinstance(blocks, list)
+          and len(blocks) in (2, 3) and all(isinstance(b, dict) for b in blocks)
+          and blocks[0].get("type") == "text" and isinstance(blocks[0].get("text"), str)
+          and blocks[1].get("type") == "image" and isinstance(blocks[1].get("data"), str),
+          "Expected a single screen metadata and image pair")
+    if len(blocks) == 3:
+        tail = blocks[2]
+        check(tail.get("type") == "text" and isinstance(tail.get("text"), str), "Unexpected screen attachment")
+        notice = mapping(json.loads(tail["text"]))
+        tip = mapping(notice.get("optional_skill"))
+        check(set(notice) == {"optional_skill"} and set(tip) == {"name", "install_url", "message"}
+              and tip["name"] in ("u9-game-dev", "uten-game-dev")
+              and tip["install_url"] == "https://mcp.uuu9.com/install#skills"
+              and isinstance(tip["message"], str) and tip["message"].strip(), "Unexpected screen notice")
+    return blocks[:2]
+
+
+def supplements(root, batch, guides, known):
+    """Bind a private get_screen_image reply to an authored guide, never an attachment."""
+    from PIL import Image
+    extra = batch.get("supplements", [])
+    check(isinstance(extra, list), "Expected a list of supplemental pictures")
+    seen = {ref["sha256"] for ref in known.values()}
+    ids = set(known)
+    result = []
+    for item in extra:
+        check(isinstance(item, dict), "Invalid supplemental picture")
+        sid = clean(item.get("source_id"))
+        guide = item.get("guide")
+        job = item.get("job")
+        observed, adoption = clean(item.get("observed")), clean(item.get("adoption"))
+        check(sid and sid not in ids, "Reused source ID")
+        check(job in batch["jobs"] and guide in guides and observed and adoption and observed != adoption,
+              "Link the observation and change to a selected job and an original guide")
+        path = local_file(root, item.get("reply"))
+        check(path and path.suffix.lower() == ".json" and path.stat().st_size <= 2 * IMAGE_LIMIT,
+              "Missing private screen reply or file too large")
+        raw = read_json(path)
+        reply = mapping(raw.get("response", raw))
+        reply = mapping(reply.get("result", reply))
+        blocks = screen_blocks(reply)
+        info = mapping(json.loads(blocks[0]["text"]))
+        kind = clean(info.get("image_kind"))
+        check(info.get("status") == "ok" and info.get("id") == sid and kind, "Screen ID or status mismatch")
+        data = base64.b64decode(blocks[1]["data"], validate=True)
+        sha = digest(data)
+        check(len(data) <= IMAGE_LIMIT and sha not in seen, "Repeated or oversized screen image")
+        with Image.open(BytesIO(data), formats=["PNG", "JPEG", "WEBP"]) as im:
+            check(im.size == (info.get("width"), info.get("height")) and im.width * im.height <= 24_000_000,
+                  "Screen dimensions mismatch")
+            im.verify()
+        ids.add(sid)
+        seen.add(sha)
+        result.append(dict(source_id=sid, image_kind=kind, sha256=sha, reply=path.relative_to(root).as_posix(),
+                           job=job, guide=guide, observed=observed, adoption=adoption))
+    return result
 
 
 def prepare(root, raw, batch):
@@ -80,7 +142,9 @@ def prepare(root, raw, batch):
         sources.append(dict(source_id=sid,sha256=ref["sha256"],image_number=n))
     images = [photo(root,name) for name in batch["guides"]]
     check(images,"Supply a reworked composition image")
-    forbidden = {r["sha256"] for r in refs.values()}
+    check(raw is not None or not batch.get("supplements"), "Supplemental pictures require an authorized plan")
+    extra = supplements(root, batch, [i["file"] for i in images], refs)
+    forbidden = {r["sha256"] for r in refs.values()} | {r["sha256"] for r in extra}
     check(not any(i["sha256"] in forbidden for i in images),"A study cannot be an archive screenshot")
     for i in images:
         with Image.open(root/i["file"]) as im:
@@ -109,7 +173,7 @@ def prepare(root, raw, batch):
     prompt = "\n".join([batch["prompt"],"Preserve: "+batch["keep"],"Recompose: "+batch["improve"],
                         *[j["id"]+" "+j["improve"] for j in selected]])
     pending = dict(id=key,jobs=batch["jobs"],references=sources,keep=batch["keep"],improve=batch["improve"],
-                   search=review,inputs=images,prompt=prompt,prepared=time.time_ns())
+                   supplements=extra,search=review,inputs=images,prompt=prompt,prepared=time.time_ns())
     save(path/(key+".prepared.json"),pending)
     return dict(prompt=prompt,referenced_image_paths=[str(root/i["file"]) for i in images])
 
@@ -124,7 +188,8 @@ def record(root, key, actual, output, *, via="operator"):
     check(all(asset_hash(root,i["file"])==i["sha256"] for i in entry["inputs"]),"Input changed")
     check(actual.get("prompt")==entry["prompt"],"Actual prompt differs from prepared prompt")
     result = photo(root,output)
-    check(result["sha256"] not in {i["sha256"] for i in entry["inputs"]+entry["references"]},"Output repeats an input")
+    check(result["sha256"] not in {i["sha256"] for i in entry["inputs"]+entry["references"]+entry.get("supplements",[])},
+          "Output repeats an input")
     entry.update(output=result,call_id=clean(actual.get("call_id")),via=via,completed=time.time_ns(),
                  actual_count=len(names),actual_sha256=[digest(p.read_bytes()) for p in names],
                  prompt_sha256=digest(actual["prompt"].encode()))
@@ -166,6 +231,10 @@ def verify_entry(root, key, job, known):
     refs = {r["source_id"]:r["sha256"] for r in row["references"]}
     check(all(refs.get(s)==known[s]["sha256"] for s in job["source_ids"]),"参考来源不一致")
     forbidden = {v["sha256"] for v in known.values() if v["layout_only"] or v["partial"]}
+    guides = [i["file"] for i in row["inputs"] if i["purpose"] == "optimized"]
+    extra = supplements(root, row, guides, known)
+    check(extra == row.get("supplements", []), "补图与制图记录不一致")
+    forbidden.update(r["sha256"] for r in extra)
     check(not forbidden.intersection(hashes),"仅布局图不能直接传入")
     for item in [*row["inputs"],row["output"]]:
         check(asset_hash(root,item["file"])==item["sha256"],"附件或输出摘要已改变")
@@ -201,13 +270,19 @@ def verify(report, spec):
             art = asset_hash(root,row.get("file"))
             check(art and art not in report.references,"缺少项目文件或直接复用了参考图")
             note = kind
+            sources = list(job["source_ids"])
             if kind=="generated":
                 entry = verify_entry(root,clean(row.get("batch")),job,known)
+                check(all(art != r["sha256"] for r in entry.get("supplements", [])), "不得直接复用补图")
                 if art!=entry["output"]["sha256"]:
                     check(clean(row.get("transform")) and asset_hash(root,row.get("source_file"))==entry["output"]["sha256"],
                           "缺少切片、转码的原件和转换记录")
                 note = ("适配器记录" if entry["via"]=="adapter" else "调用方自报") + " · 附件 " + str(entry["actual_count"])
                 note += " · " + " / ".join(i["purpose"]+" "+i["sha256"][:12] for i in entry["inputs"])
+                for r in entry.get("supplements", []):
+                    if r["job"] == name:
+                        sources.append(r["source_id"])
+                        note += f" · 补图 {r['image_kind']} · {r['observed']} → {r['adoption']} → {r['guide']}"
             else:
                 check(clean(row.get("reason")) and clean(row.get("adoption")),"记录复用或代码绘制原因和参考改法")
                 if kind=="licensed":
@@ -220,7 +295,7 @@ def verify(report, spec):
                 signature = (shot["_sha"],asset_hash(root,row["hidden"]))
                 check(signature not in seen,"不同关卡或结果复用了对照帧")
                 seen[signature] = name
-            audit.append([name," · ".join(job["source_ids"]),note,row["file"],symbol,shot["screenshot"],
+            audit.append([name," · ".join(sources),note,row["file"],symbol,shot["screenshot"],
                           f"隐藏后变化 {pixels} 像素，范围 {box}",row["assessment"]])
         except (ValueError,KeyError,TypeError,AttributeError,OSError,ImportError,IndexError) as e:
             report.gaps.append(name + " · " + (clean(str(e)) if type(e) is ValueError else "证据缺失、格式错误或无法读取"))

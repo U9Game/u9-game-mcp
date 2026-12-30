@@ -73,10 +73,10 @@ U9 通过模型上下文协议（MCP）把游戏参考图和引擎指南接入 A
 1. 通过 Streamable HTTP 连接 U9-Game-MCP，地址为 https://mcp.uuu9.com/mcp
 按地址复用已有连接。旧连接指向其他地址时，先向我确认再更新地址，并保留原名称。同名冲突不要覆盖。由我在浏览器中确认 OAuth，不要在聊天中索要密码或令牌。
 
-2. 使用 u9-game-dev v1.10.0。相同版本直接复用。缺少或过旧时下载官方包
-https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.10.0.zip
+2. 使用 u9-game-dev v1.11.0。相同版本直接复用。缺少或过旧时下载官方包
+https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.11.0.zip
 解压前核对 SHA-256，不一致就停止安装并报告。
-35c58beda4a6386af3bf6c11c48829f70349e21df77a9a1ce75dd2b15e9d669e
+3ae22d3dd6cd60079cf715082efda3b6ace6ba50b503ec65379788c5c31b5f50
 只安装 u9-game-dev/SKILL.md、u9-game-dev/agents/openai.yaml、u9-game-dev/references/scene-art.md、u9-game-dev/scripts/game_progress.py、u9-game-dev/references/visual-trace.md、u9-game-dev/scripts/visual_trace.py、u9-game-dev/scripts/icon_sheet.py、u9-game-dev/references/playable-challenges.md、u9-game-dev/scripts/check_routes.py 和 u9-game-dev/scripts/playtest_game.py。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时，先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
 
 3. 确认 Skill 可用后，把下方规则合并到项目根目录的 AGENTS.md，仅添加一次。若已有官方旧规则，只更新其中的 Skill 路径，避免重复触发。文件缺失就新建，保留其他规则。若已有指向同一 Skill 的相同规则，只是标题不同，不要重复添加。有冲突先问我。Claude Code 使用 CLAUDE.md，同时将下方路径的 .agents/ 换成 .claude/。通过客户端导入时，在支持的项目指令中按已安装的技能名引用。不要修改全局设置。
@@ -92,6 +92,8 @@ For video game development tasks, including research, design, planning, art dire
 [查看简短的 AGENTS.md 指引](skills/AGENTS.snippet.md)
 
 ## 官方游戏开发 Skill
+
+**v1.11.0 更新。** 新增免费工具 `find_best_references`，可按操作、视角、横竖屏和页面用途筛选候选。Skill 会核对实际返回的图片和来源编号，分别记录候选、已收到的图片与最终采用的参考。需要补图时，先确认积分授权，再按缺口调用 `get_screen_image`。详见[选图与验图步骤](skills/u9-game-dev/references/visual-trace.md#select-references)。
 
 **v1.10.0 更新。** 从关卡状态图找出无法继续通关的分支，输出最短复现步骤。新增 [关卡与战斗指南](skills/u9-game-dev/references/playable-challenges.md)，覆盖敌人追踪、Boss 闪避时机、隔墙命中和特效遮挡。检查器可离线使用，仍需在游戏中复测。
 
@@ -117,7 +119,7 @@ For video game development tasks, including research, design, planning, art dire
 
 交付正式评审稿时，AI 应核对最终 HTML、版本及同目录的凭据，分享核验过的原件。未经核验的草案只供阅读，正式开发仍需用户明确确认。
 
-[下载 v1.10.0](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.10.0.zip) · [阅读 SKILL.md](skills/u9-game-dev/SKILL.md) · [官网交互示例](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#skills) · [历史版 v1.9.1](skills/u9-game-dev-v1.9.1.zip)
+[下载 v1.11.0](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.11.0.zip) · [阅读 SKILL.md](skills/u9-game-dev/SKILL.md) · [官网交互示例](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#skills) · [历史版 v1.10.0](skills/u9-game-dev-v1.10.0.zip) · [历史版 v1.9.1](skills/u9-game-dev-v1.9.1.zip)
 
 开发报告用一张低清总览展示关键界面，与素材库参考逐屏对照。确认后先试装授权素材，再一次汇总缺件，跨屏合图。实机出现网页式卡片、默认按钮或整图热点时只能交付原型。3D 项目还会按需规划建模设定、材质贴图、环境、特效和界面分件，并核对实际模型和材质槽。
 
@@ -266,7 +268,7 @@ claude mcp add --transport http U9-Game-MCP https://mcp.uuu9.com/mcp
 
 | 产品能力 | 你可以用它做什么 | 常用工具 |
 | --- | --- | --- |
-| **游戏与界面参考库** | 按品类、平台和横竖屏找游戏，比较战斗 HUD、商城、背包、关卡结算等页面，保留出处和页面编号 | `search_archived_games` · `search_archived_screens` |
+| **游戏与界面参考库** | 按品类、平台和横竖屏找游戏，比较战斗 HUD、商城、背包、关卡结算等页面，保留出处和页面编号 | `find_best_references` · `search_archived_games` · `search_archived_screens` |
 | **截图与设计规格** | 对照参考图查看组件层级、颜色、字号、间距和九宫格参数，按需读取 Web、Cocos 或 Unity 规格 | `get_screen_image` · `get_screen_spec` |
 | **风格与交互分析** | 找出多页共用的控件，梳理按钮状态和页面跳转，比较同类游戏的布局规律 | `get_game_style` · `get_game_flow` · `get_pattern_summary` |
 | **单页 UI 设计** | 把“购买失败后保留已选商品”写成具体的弹窗层级、按钮反馈、重试流程和验收条件 | `plan_ui_kit` |
@@ -279,7 +281,7 @@ claude mcp add --transport http U9-Game-MCP https://mcp.uuu9.com/mcp
 ## 积分、接口与常见问题
 
 - **哪些操作免费？** 连接、查目录、逐层筛选候选均免费。取得具体策划、布局、按钮、原图、统计分析、引擎指导、行业技能正文或可用的素材和动效链接，每次工具调用扣 1 分。无匹配、失败、仅澄清免费，一次对话可能调用多次。[查看计费与估算](https://mcp.uuu9.com/pricing?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#features)
-- **怎样接入自己的程序？** 查看 [Python 示例与 15 组工具参数](examples/README.md)。完整工具和输入格式以连接后 `tools/list` 的返回为准。
+- **怎样接入自己的程序？** 查看 [Python 示例与 15 组工具参数](examples/README.md)。本版提供 32 个工具。连接后用 `tools/list` 核对可用工具和参数。
 - **授权失败或出现 401？** 检查地址末尾的 `/mcp`，移除这项服务旧的手动令牌设置，重新登录。可在[安装页](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp)查看连接状态。
 - **出现 429？** 按 `Retry-After` 指示的时间等待后重试。
 - **怎样断开连接？** 在 U9「账号中心 → 访问凭证」撤销指定客户端的授权。令牌请勿放进仓库、截图或 Issue。
