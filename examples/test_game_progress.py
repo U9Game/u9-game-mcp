@@ -260,6 +260,41 @@ class TestProgress(unittest.TestCase):
         sound.update(status="na", reason="指定无声")
         return data
 
+    def test_scene_proof_needs_distinct_frames_and_visible_bindings(self):
+        evidence = dict(frames=["craft-scene", "craft-change", "craft-narrow"], roles=["object", "icons"])
+        self.write(dict(design_plan=dict(scene_art=dict(evidence=evidence),
+                                         world_craft=dict(roles=["object", "icons"]))), "plan.json")
+        self.cli("--init")
+        template = json.loads(self.progress.read_text(encoding="utf-8"))
+        data = dict(single(), assets=template["assets"])
+        for t in template["tests"]:
+            if t["id"].startswith("craft-"):
+                t.update(status="passed", steps="抓住风筝", actual="线绷直并拉起风筝", screenshot="截图.png")
+                data["tests"].append(t)
+        for row in data["assets"]:
+            self.assertEqual(row["binding"], "")
+            row.update(origin="original", source="本地绘制", license="原创", file="index.html",
+                       usage="拖动风筝", evidence="craft-scene", binding="kite")
+        self.write(data)
+        gaps = self.cli("--check", code=1)
+        self.assertIn("独立实机截图", gaps)
+        self.assertIn("binding", gaps)
+        data["assets"][1]["binding"] = "windGauge"
+        # Two additional tiny, local PNG fixtures with different file digests.
+        for t in data["tests"]:
+            if t["id"] in ("craft-change", "craft-narrow"):
+                t["screenshot"] = t["id"] + ".png"
+                png = ("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII="
+                       if t["id"] == "craft-change" else
+                       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=")
+                (self.root / t["screenshot"]).write_bytes(base64.b64decode(png))
+        self.write(data)
+        self.cli("--check")
+        self.assertIn("windGauge", self.out.read_text(encoding="utf-8"))
+        data["assets"][0]["evidence"] = "not-a-test"
+        self.write(data)
+        self.assertIn("binding", self.cli("--check", code=1))
+
     def test_upgrade_options_need_art_usage_and_actual_panel_capture(self):
         data = self.craft(item_icons=True)
         self.assertEqual(json.loads(self.progress.read_text(encoding="utf-8"))["panel_items"], [])

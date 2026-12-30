@@ -8,6 +8,11 @@ Names are stems in reading order. Keep a clear pixel around each icon. Use
 75 for a noisy key only when the artwork uses distinct colors. Boundaries
 round to the nearest pixel so adjacent cells may differ by one pixel. PNGs
 keep their cell size and anchor. Inspect preview.png at HUD scale before use.
+
+Default checks count every nonzero alpha. For confirmed faint edge noise,
+--alpha-floor 8 measures alpha >= 8 while leaving the exported pixels intact.
+Inspect raw_edge_touch before accepting a cell. Verify the estimated ground
+anchor in play, especially for poses with shadows or floating effects.
 """
 
 import argparse
@@ -61,10 +66,30 @@ def _edges(length, count):
     return [(2 * index * length + count) // (2 * count) for index in range(count + 1)]
 
 
-def split_sheet(source, out, columns, rows, names, key="none", tolerance=0):
+def _measure_cell(alpha, floor, position):
+    """Measure the keyed cell without changing its export mask or trimming it."""
+    w, h = alpha.size
+    raw = alpha.getbbox()
+    mask = alpha if floor == 1 else alpha.point([0] * floor + [255] * (256 - floor))
+    box = mask.getbbox()
+    if box is None:
+        raise ValueError(f"empty icon: {position} at alpha >= {floor}")
+    if 0 in box[:2] or box[2] == w or box[3] == h:
+        raise ValueError(f"art touches cell edge: {position}; check --key and leave a clear margin")
+    # Use the support span, not the visual center of a wide hat or raised tool.
+    bottom = box[3]
+    left, _, right, _ = mask.crop((0, bottom - 1, w, bottom)).getbbox()
+    return dict(bbox=list(box), raw_bbox=list(raw),
+                raw_edge_touch=0 in raw[:2] or raw[2] == w or raw[3] == h,
+                anchor_px=[(left + right) / 2, bottom])
+
+
+def split_sheet(source, out, columns, rows, names, key="none", tolerance=0, alpha_floor=1):
     """Validate every cell before creating files. Never replace existing assets."""
     source, out, key = Path(source), Path(out), key.lower()
     _validate_names(names, columns, rows)
+    if type(alpha_floor) is not int or not 1 <= alpha_floor <= 255:
+        raise ValueError("use an integer --alpha-floor from 1 to 255")
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise FileExistsError(f"choose a new or empty output directory: {out}")
     raw = source.read_bytes()
@@ -76,14 +101,10 @@ def split_sheet(source, out, columns, rows, names, key="none", tolerance=0):
         row, col = divmod(i, columns)
         cell = (xs[col], ys[row], xs[col + 1], ys[row + 1])
         w, h = cell[2] - cell[0], cell[3] - cell[1]
-        box = sheet.crop(cell).getchannel("A").getbbox()
         position = f"{name} (row {row + 1}, column {col + 1})"
-        if box is None:
-            raise ValueError(f"empty icon: {position}")
-        if 0 in box[:2] or box[2] == w or box[3] == h:
-            raise ValueError(f"art touches cell edge: {position}; check --key and leave a clear margin")
+        measurements = _measure_cell(sheet.crop(cell).getchannel("A"), alpha_floor, position)
         icons.append(dict(name=name, file=f"{name}.png", origin="original",
-                          row=row + 1, column=col + 1, cell=list(cell), size=[w, h], bbox=list(box)))
+                          row=row + 1, column=col + 1, cell=list(cell), size=[w, h], **measurements))
 
     scale = min(1, 32 / max(width / columns, height / rows))
     pw, ph = max(1, round(width * scale / columns)), max(1, round(height * scale / rows))
@@ -101,9 +122,12 @@ def split_sheet(source, out, columns, rows, names, key="none", tolerance=0):
         preview.save(stream, "PNG")
     manifest = dict(source=dict(file=source.name, size=[width, height],
                                 sha256=hashlib.sha256(raw).hexdigest()),
-                    columns=columns, rows=rows, key=key, tolerance=tolerance, preview="preview.png",
+                    columns=columns, rows=rows, key=key, tolerance=tolerance, alpha_floor=alpha_floor,
+                    preview="preview.png",
                     coordinates="1-based row/column; pixel boxes left,top,right,bottom (exclusive); "
-                                "cell on sheet, bbox within cell",
+                                "cell on sheet, bbox within cell at alpha >= alpha_floor; "
+                                "raw_bbox and raw_edge_touch use all nonzero alpha after keying; "
+                                "anchor_px is the bottom support midpoint from the cell's top left",
                     icons=icons)
     with (out / "manifest.json").open("x", encoding="utf-8") as stream:
         json.dump(manifest, stream, indent=2, ensure_ascii=False)
@@ -119,9 +143,12 @@ def main():
     parser.add_argument("--names", required=True, nargs="+", help="one file stem per cell, in reading order")
     parser.add_argument("--key", default="none", help="none for alpha, or RRGGBB")
     parser.add_argument("--tolerance", type=int, default=0, help="maximum key difference per RGB channel (0..254)")
+    parser.add_argument("--alpha-floor", type=int, default=1,
+                        help="minimum alpha for bounds and anchor checks only (1..255, default 1)")
     args = parser.parse_args()
     try:
-        split_sheet(args.input, args.out, args.columns, args.rows, args.names, args.key, args.tolerance)
+        split_sheet(args.input, args.out, args.columns, args.rows, args.names,
+                    args.key, args.tolerance, args.alpha_floor)
     except (OSError, ValueError, Image.DecompressionBombError) as error:
         parser.error(str(error))
     print(args.out / "manifest.json")

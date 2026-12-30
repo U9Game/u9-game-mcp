@@ -60,11 +60,11 @@ Set up UTen Game MCP, the official Skill and the short project rule in this game
 1. Connect UTen-Game-MCP via Streamable HTTP at https://game.uten.cn/mcp
 Reuse an existing connection by URL (including "uten"). Do not replace a conflicting entry. Let me approve OAuth in the browser. Never ask for credentials in chat.
 
-2. Use uten-game-dev v1.6.2. Reuse an identical version. If missing or outdated, download
-https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.6.2.zip
+2. Use uten-game-dev v1.7.0. Reuse an identical version. If missing or outdated, download
+https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.7.0.zip
 Verify SHA-256 before extraction. Reject mismatches.
-20bed80e3d65f61af3c70f4c3d57d535f1a0f1245aba889eec7283b1b7d1cdb7
-Install only uten-game-dev/SKILL.md, uten-game-dev/agents/openai.yaml, uten-game-dev/scripts/game_progress.py and uten-game-dev/scripts/playtest_game.py under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
+f7add5baf7a999bcc054bb69d9a916729ee364ae0e7e2ab562aa04b48aa599bd
+Install only uten-game-dev/SKILL.md, uten-game-dev/agents/openai.yaml, uten-game-dev/references/scene-art.md, uten-game-dev/scripts/game_progress.py, uten-game-dev/scripts/icon_sheet.py and uten-game-dev/scripts/playtest_game.py under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
 
 3. After verifying the Skill, merge this block once into AGENTS.md at the project root. For Claude Code use CLAUDE.md and change .agents/ to .claude/ in the path. For other importers use the installed Skill name in supported project instructions. Create the file if missing. Preserve unrelated rules, skip an identical block, and ask before resolving a conflict. Never change global instructions.
 ## UTen game development
@@ -82,7 +82,9 @@ For video game development tasks, including research, design, planning, art dire
 
 Keep the game design when a catalog match is missing. Document the art and on-screen evidence for each upgrade.
 
-**New in v1.6.2 · Open `index.html` to play.** New local games run directly in a browser by default, with no installer required. If you specify a platform or bring an existing project, the Skill follows its launch workflow. You also get the source and `PROGRESS.html` with reference images, tasks, level changes, hands-on tests, repairs and remaining gaps.
+**New in v1.7.0 · Draw the playable scene first.** Even with reference images, the Skill fills in missing character poses and object states, then designs a themed interface and custom title lettering. In a bakery, you can tell when the bread is ready by looking at the oven.
+
+**Open `index.html` to play.** New local games run directly in a browser by default, with no installer required. If you specify a platform or bring an existing project, the Skill follows its launch workflow. You also get the source and `PROGRESS.html` with reference images, tasks, level changes, hands-on tests, repairs and remaining gaps.
 
 Describe the game in one sentence and let the Skill choose the art direction. The client calls `plan_game_design` with `development_mode="build"` and consults the knowledge base.
 
@@ -98,7 +100,7 @@ Each screen uses its matching reference image and layout regions when available.
 
 For a formal design review, use the original exported HTML. The handoff checks that the file you see matches the report receipt and revision. An unchecked draft does not authorize implementation.
 
-[Download v1.6.2](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.6.2.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#skills) · [Previous release v1.5.0](skills/uten-game-dev-v1.5.0.zip)
+[Download v1.7.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.7.0.zip) · [Read SKILL.md](skills/uten-game-dev/SKILL.md) · [Interactive examples](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp_en#skills) · [Previous release v1.6.2](skills/uten-game-dev-v1.6.2.zip) · [v1.5.0](skills/uten-game-dev-v1.5.0.zip)
 
 For a new game, review the supplied references and all key screens in one overview. After approval, try licensed assets first and batch the remaining artwork across screens. Check actual gameplay frames and illustrated controls before reporting a finished UI. For 3D games, plan texture, lighting and VFX needs alongside real model and material checks.
 

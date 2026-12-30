@@ -60,11 +60,11 @@
 1. 通过 Streamable HTTP 连接 UTen-Game-MCP，地址为 https://game.uten.cn/mcp
 按地址复用已有连接（包括旧名 uten），不要替换同名不同地址的配置。由我在浏览器中确认 OAuth，不要在聊天中索要密码或令牌。
 
-2. 使用 uten-game-dev v1.6.2。相同版本直接复用。缺少或过旧时下载官方包
-https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.6.2.zip
+2. 使用 uten-game-dev v1.7.0。相同版本直接复用。缺少或过旧时下载官方包
+https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.7.0.zip
 解压前核对 SHA-256，不一致就停止安装并报告。
-20bed80e3d65f61af3c70f4c3d57d535f1a0f1245aba889eec7283b1b7d1cdb7
-只安装 uten-game-dev/SKILL.md、uten-game-dev/agents/openai.yaml、uten-game-dev/scripts/game_progress.py 和 uten-game-dev/scripts/playtest_game.py。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
+f7add5baf7a999bcc054bb69d9a916729ee364ae0e7e2ab562aa04b48aa599bd
+只安装 uten-game-dev/SKILL.md、uten-game-dev/agents/openai.yaml、uten-game-dev/references/scene-art.md、uten-game-dev/scripts/game_progress.py、uten-game-dev/scripts/icon_sheet.py 和 uten-game-dev/scripts/playtest_game.py。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
 
 3. 确认 Skill 可用后，把下方规则合并到项目根目录的 AGENTS.md，仅添加一次。文件缺失就新建，保留其他规则，有冲突先问我。Claude Code 使用 CLAUDE.md，同时将下方路径的 .agents/ 换成 .claude/。通过客户端导入时，在支持的项目指令中按已安装的技能名引用。不要修改全局设置。
 ## UTen game development
@@ -82,7 +82,9 @@ For video game development tasks, including research, design, planning, art dire
 
 素材不合适时保留玩法并补画。升级页逐项记录配图、用途与实机截图。
 
-**v1.6.2 更新 · 打开 `index.html` 就能玩。** 新做的本地游戏默认用浏览器直接打开，无需安装包。指定平台或已有项目沿用对应启动方式。交付还包括源码和 `PROGRESS.html`，报告列出原档参考图、任务、逐关变化、实测、返修与缺口。
+**v1.7.0 更新 · 先画可玩场景。** 即使已有参考图，Skill 也会补画缺少的角色动作和道具状态，设计主题界面和招牌字体。经营面包店时，看一眼烤箱就知道面包烤好了没有。
+
+**打开 `index.html` 就能玩。** 新做的本地游戏默认用浏览器直接打开，无需安装包。指定平台或已有项目沿用对应启动方式。交付还包括源码和 `PROGRESS.html`，报告列出原档参考图、任务、逐关变化、实测、返修与缺口。
 
 用一句话描述想玩的游戏，素材可交给 Skill 自主选择。客户端用 `development_mode="build"` 调用 `plan_game_design`，并查阅知识库。
 
@@ -98,7 +100,7 @@ For video game development tasks, including research, design, planning, art dire
 
 交付正式评审稿时，AI 应核对最终 HTML、版本及同目录的凭据，分享核验过的原件。未经核验的草案只供阅读，正式开发仍需用户明确确认。
 
-[下载 v1.6.2](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.6.2.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#skills) · [历史版 v1.5.0](skills/uten-game-dev-v1.5.0.zip)
+[下载 v1.7.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.7.0.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#skills) · [历史版 v1.6.2](skills/uten-game-dev-v1.6.2.zip) · [v1.5.0](skills/uten-game-dev-v1.5.0.zip)
 
 开发报告用一张低清总览展示关键界面，与素材库参考逐屏对照。确认后先试装授权素材，再一次汇总缺件，跨屏合图。实机出现网页式卡片、默认按钮或整图热点时只能交付原型。3D 项目还会按需规划建模设定、材质贴图、环境、特效和界面分件，并核对实际模型和材质槽。
 

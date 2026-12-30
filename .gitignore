@@ -25,6 +25,8 @@
 !/skills/
 !/skills/uten-game-dev/
 !/skills/uten-game-dev/SKILL.md
+!/skills/uten-game-dev/references/
+!/skills/uten-game-dev/references/scene-art.md
 !/skills/uten-game-dev/agents/
 !/skills/uten-game-dev/agents/openai.yaml
 !/skills/uten-game-dev-v1.0.0.zip
@@ -49,3 +51,4 @@
 !/examples/test_icon_sheet.py
 !/skills/uten-game-dev-v1.6.1.zip
 !/skills/uten-game-dev-v1.6.2.zip
+!/skills/uten-game-dev-v1.7.0.zip

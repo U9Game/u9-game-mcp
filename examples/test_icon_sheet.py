@@ -54,10 +54,14 @@ class IconSheetTest(unittest.TestCase):
         self.assertEqual(manifest["source"]["file"], self.source.name)
         self.assertEqual(manifest["source"]["size"], [128, 96])
         self.assertEqual(manifest["source"]["sha256"], hashlib.sha256(original).hexdigest())
+        self.assertEqual(manifest["alpha_floor"], 1)
         self.assertEqual(manifest["icons"][0]["bbox"], [7, 4, 40, 36])
         self.assertEqual(manifest["icons"][-1]["cell"], [64, 48, 128, 96])
         for i, icon in enumerate(manifest["icons"]):
             self.assertEqual(icon["name"], self.names[i])
+            self.assertEqual(icon["bbox"], icon["raw_bbox"])
+            self.assertFalse(icon["raw_edge_touch"])
+            self.assertEqual(icon["anchor_px"], [24, 36])
             self.assertEqual(icon["file"], self.names[i] + ".png")
             self.assertEqual((icon["row"] - 1, icon["column"] - 1), divmod(i, 2))
             path = self.out / icon["file"]
@@ -69,6 +73,47 @@ class IconSheetTest(unittest.TestCase):
         with Image.open(self.out / manifest["preview"]) as preview:
             self.assertEqual(preview.size, (64, 48))
             self.assertEqual(preview.getpixel((42, 34)), (255, 0, 0, 255))
+
+    def test_alpha_floor_cli_reports_faint_edges_and_preserves_pixels(self):
+        # Second row and column. The foot is narrower than the body and off-center.
+        self.image.putpixel((127, 95), (100, 30, 60, 7))
+        self.image.paste((230, 55, 30, 8), (72, 84, 77, 88))
+        self.image.save(self.source)
+        with self.assertRaisesRegex(ValueError, "edge.*row 2, column 2"):
+            self.export()
+        self.assertFalse(self.out.exists())
+        command = [sys.executable, "-B", str(SCRIPT), "--input", str(self.source), "--out", str(self.out),
+                   "--columns", "2", "--rows", "2", "--names", *self.names, "--alpha-floor", "8"]
+        result = subprocess.run(command, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        manifest = json.loads((self.out / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["alpha_floor"], 8)
+        icon = manifest["icons"][-1]
+        self.assertTrue(icon["raw_edge_touch"])
+        self.assertEqual(icon["raw_bbox"], [8, 4, 64, 48])
+        self.assertEqual(icon["bbox"], [8, 4, 40, 40])
+        self.assertEqual(icon["anchor_px"], [10.5, 40])
+        with Image.open(self.out / icon["file"]) as tile:
+            self.assertEqual(tile.tobytes(), self.image.crop(icon["cell"]).tobytes())
+
+    def test_alpha_floor_still_rejects_cut_off_and_empty_cells(self):
+        for alpha in (8, 255):
+            self.image.putpixel((64, 60), (40, 50, 60, alpha))
+            self.image.save(self.source)
+            with self.assertRaisesRegex(ValueError, "edge.*row 2, column 2"):
+                sheet.split_sheet(self.source, self.out, 2, 2, self.names, alpha_floor=8)
+        self.image.paste((255, 250, 0, 7), (64, 48, 128, 96))
+        self.image.save(self.source)
+        with self.assertRaisesRegex(ValueError, "empty.*row 2, column 2"):
+            sheet.split_sheet(self.source, self.out, 2, 2, self.names, alpha_floor=8)
+        self.assertFalse(self.out.exists())
+
+    def test_invalid_alpha_floor(self):
+        for floor in (0, -1, 256, True, 1.5):
+            with self.subTest(floor=floor):
+                with self.assertRaisesRegex(ValueError, "alpha-floor"):
+                    sheet.split_sheet(self.source, self.out, 2, 2, self.names, alpha_floor=floor)
+        self.assertFalse(self.out.exists())
 
     def test_key_is_exact_and_supports_rgb(self):
         rgb = Image.new("RGB", self.image.size, "#ff00ff")

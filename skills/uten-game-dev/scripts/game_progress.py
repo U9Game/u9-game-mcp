@@ -45,6 +45,10 @@ CRAFT = {
     "craft-economy": ("经营取舍", "实际比较两种经营选择，记录成本、机会损失、收益与场景变化，检查资源不足时的恢复办法。"),
 }
 MARK = '<!doctype html>\n<!-- UTen game_progress v1 -->\n'
+FRAME_TESTS = {
+    "craft-change": ("首个动作的结果", "在首帧同一视口操作真实物件，记录同一对象轮廓、位置或状态的可见变化，勿只看数字。"),
+    "craft-narrow": ("窄屏操作", "独立用触屏点可见物件。记录视口、实际落点与遮挡，核对角色、读数和下一步仍可见。"),
+}
 IMAGE_LIMIT = 20 * 1024 * 1024
 SECRET = re.compile(r"(?i)ticket|authorization|bearer\s|api[_ -]?key|password|secret|(?:access|refresh)[_ -]?token|\btoken\b|cookie|密钥|sk-[\w-]{12,}|eyJ[\w-]+\.[\w-]+\.")
 
@@ -216,6 +220,8 @@ def baseline(data, plan):
             if clean(criterion):
                 tests.append(dict(id=f"accept-{n}", name=f"计划验收 {n}", kind="acceptance", steps="", expected=clean(criterion)))
     craft = plan.get("world_craft")
+    evidence = mapping(mapping(plan.get("scene_art")).get("evidence"))
+    frames = [k for k in ("craft-scene", *FRAME_TESTS) if k in items(evidence.get("frames"))]
     materials = mapping(plan.get("material_set"))
     roles, candidates = {}, {}
     if isinstance(craft, dict):
@@ -231,6 +237,10 @@ def baseline(data, plan):
         for key, (name, expected) in CRAFT.items():
             if key != "craft-economy" or craft.get("management") is True:
                 tests.append(dict(id=key, name=name, kind="acceptance", steps="", expected=expected))
+        for key in frames:
+            if key in FRAME_TESTS:
+                name, expected = FRAME_TESTS[key]
+                tests.append(dict(id=key, name=name, kind="acceptance", steps="", expected=expected))
     return {
         "title": clean(plan.get("title") or mapping(plan.get("content")).get("title")),
         "goal": clean(plan.get("goal") or data.get("goal")),
@@ -239,6 +249,7 @@ def baseline(data, plan):
         "gameplay": {k: clean(game.get(k)) for k in ("loop", "success", "failure", "replay")},
         "tasks": tasks, "pages": pages, "levels": stages, "tests": tests,
         "craft": isinstance(craft, dict), "asset_roles": roles,
+        "frames": frames, "visible_roles": [k for k in roles if k in items(evidence.get("roles"))],
         "item_icons": (mapping(craft).get("item_icons") is True and craft.get("management") is True
                        and craft.get("icons") is not False),
         "candidates": candidates, "library_disabled": materials.get("status") == "disabled",
@@ -302,6 +313,10 @@ def starter(base, root):
                           for key, name in base["asset_roles"].items()]
     if base["item_icons"]:
         data.update(panel_items=[], panel_items_reason="")
+    if base["frames"]:
+        for row in data.get("assets", []):
+            if row["role"] in base["visible_roles"]:
+                row["binding"] = ""
     for key, fields in (("references", dict(image="", observed="", adoption="")),
                         ("assets", dict(license="", file="", usage="", evidence="")), ("knowledge", dict(usage=""))):
         data[key + "_reason"] = ""
@@ -369,7 +384,7 @@ class Report:
         self.runtime = set()
         self.runs = []
         self.asset_summary = ""
-        self.craft_tests = {t["id"] for t in base["tests"] if base["craft"] and t["id"] in CRAFT}
+        self.craft_tests = {t["id"] for t in base["tests"] if base["craft"] and t["id"] in CRAFT} | set(base["frames"])
         self.mode = clean(progress.get("mode")) or base["mode"]
         self.game = {k: clean(mapping(progress.get("gameplay")).get(k)) or v for k, v in base["gameplay"].items()}
         self.entry = clean(progress.get("entry")) if progress.get("entry") else find_entry(root)
@@ -532,6 +547,8 @@ class Report:
             self.check_assets()
         if self.base["item_icons"]:
             self.check_panel_items()
+        if self.base["frames"]:
+            self.check_scene_art()
         if not self.runtime:
             self.gaps.append("缺少可读取的运行截图")
         for key, label in (("untested", "未测"), ("todo", "待办")):
@@ -540,6 +557,41 @@ class Report:
                 self.gaps.append(label + "需为字符串数组")
             for item in items(value):
                 self.gaps.append(label + " · " + (clean(item) or "补充说明"))
+
+    def check_scene_art(self):
+        # File identity and links are checkable offline. A person still has to
+        # assess the rendered subject, hierarchy and readability in these frames.
+        tests = {t["id"]: t for t in self.records["tests"] if t.get("id")}
+        def capture(key):
+            test = tests.get(key, {})
+            if test.get("_fixed"):
+                test = tests.get(test.get("retest"), {})
+            return test.get("_sha") if test.get("_done") else None
+
+        seen = set()
+        for key in self.base["frames"]:
+            digest = capture(key)
+            if not digest or digest in seen:
+                self.gaps.append(key + " · 需要独立实机截图，操作前后及窄屏不可复用同一文件")
+            seen.add(digest)
+        bound = set()
+        for role in self.base["visible_roles"]:
+            records = [r for r in self.records["assets"] if (r.get("role") or r.get("id")) == role]
+            valid = False
+            for row in records:
+                if not row.get("_done"):
+                    continue
+                binding = row.get("binding", "")
+                identity = (row.get("_file_hash"), binding)
+                if not binding or binding == row.get("file") or identity in bound:
+                    continue
+                if not capture(row.get("evidence")):
+                    continue
+                bound.add(identity)
+                valid = True
+            if not valid:
+                self.gaps.append(self.base["asset_roles"][role] +
+                                 " · 需要工程文件、不同的实际绑定节点或切片 binding 与有截图的通过测试 ID")
 
     def check_panel_items(self):
         supplied = self.progress.get("panel_items", [])
@@ -559,7 +611,8 @@ class Report:
                 self.gaps.append(title + " · 缺少可区分的选项名称 name")
             seen.add(row["name"])
             art = local_file(self.root, row["art"])
-            if not art or art == local_file(self.root, row["screenshot"]):
+            digest = asset_hash(self.root, row["art"])
+            if not art or not digest or digest in self.runtime or digest in self.references:
                 self.gaps.append(title + " · art 需指向工程内的图标或绘制代码，不能用面板截图代替")
             if len(row["usage"]) < 4 or row["usage"] == row["name"]:
                 self.gaps.append(title + " · usage 需说明图标的可见位置和升级效果")
@@ -727,7 +780,7 @@ FIELDS = {
                    ("limit", "限制"), ("observed", "读图记录"), ("adoption", "实际取舍")),
     "assets": (("_role", "角色"), ("_query", "检索记录"), ("_origin", "取用方式"),
                ("source", "来源"), ("license", "授权"), ("file", "工程文件"), ("_file_hash", "文件 SHA-256"),
-               ("_source_hash", "原件 SHA-256"), ("_check", "校验依据"), ("usage", "使用位置与处理")),
+               ("_source_hash", "原件 SHA-256"), ("_check", "校验依据"), ("binding", "实际节点或切片"), ("usage", "使用位置与处理")),
     "knowledge": (("source", "调用来源"), ("usage", "应用与取舍")),
     "panel_items": (("art", "图标或绘制代码"), ("usage", "显示位置与升级效果"), ("screenshot", "面板截图")),
     "tests": (("steps", "步骤"), ("original", "计划验收"), ("expected", "预期"), ("actual", "实测"),
