@@ -73,11 +73,11 @@ Set up U9 Game Development MCP, the official Skill and the short project rule in
 1. Connect U9-Game-MCP via Streamable HTTP at https://mcp.uuu9.com/mcp
 Reuse the connection by URL. If an existing U9 connection points elsewhere, ask before updating the endpoint and keep its name. Never overwrite a conflicting entry. Let me approve OAuth in the browser. Never ask for credentials in chat.
 
-2. Use u9-game-dev v1.8.2. Reuse an identical version. If missing or outdated, download
-https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.8.2.zip
+2. Use u9-game-dev v1.9.0. Reuse an identical version. If missing or outdated, download
+https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.9.0.zip
 Verify SHA-256 before extraction. Reject mismatches.
-2d5785e3bb97716f8cc7414bcd059c8f8d31bd935ac93e006113d8e87505ce3c
-Install only u9-game-dev/SKILL.md, u9-game-dev/agents/openai.yaml, u9-game-dev/references/scene-art.md, u9-game-dev/scripts/game_progress.py, u9-game-dev/scripts/icon_sheet.py and u9-game-dev/scripts/playtest_game.py under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
+a60732c3b4faed073f38be354c0b62b019dadcb2a0cfbe9fa7a52096bad0e2e4
+Install only u9-game-dev/SKILL.md, u9-game-dev/agents/openai.yaml, u9-game-dev/references/scene-art.md, u9-game-dev/scripts/game_progress.py, u9-game-dev/references/visual-trace.md, u9-game-dev/scripts/visual_trace.py, u9-game-dev/scripts/icon_sheet.py and u9-game-dev/scripts/playtest_game.py under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
 
 3. After verifying the Skill, merge this block once into AGENTS.md at the project root. If the official rule is already there, update only its Skill path to avoid duplicate triggers. For Claude Code use CLAUDE.md and change .agents/ to .claude/ in the path. For other importers use the installed Skill name in supported project instructions. Create the file if missing. Preserve unrelated rules, skip an identical rule even under a different heading, and ask before resolving a conflict. Never change global instructions.
 ## U9 game development
@@ -93,7 +93,7 @@ For video game development tasks, including research, design, planning, art dire
 
 ## Official game development Skill
 
-**New in v1.8.2.** The official Skill and folder now use `u9-game-dev`. Existing projects can keep their installation. After an upgrade, point the project rule to the new path.
+**New in v1.9.0.** Layer jobs follow the final screen selection. Send revised studies and style samples with image calls, recover the same delivery, and check each rendered layer against the same frame with that layer hidden.
 
 **Start with one sentence.** The agent fills in missing rules, narrows the reference catalogue by genre and project, and checks the chosen layouts against actual pictures. The play report compares basic and deliberate play, touch targets and the use of knowledge and assets.
 
@@ -113,7 +113,7 @@ Each screen uses its matching reference image and layout regions when available.
 
 For a formal design review, use the original exported HTML. The handoff checks that the file you see matches the report receipt and revision. An unchecked draft does not authorize implementation.
 
-[Download v1.8.2](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.8.2.zip) · [Read SKILL.md](skills/u9-game-dev/SKILL.md) · [Interactive examples](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#skills) · [Previous release v1.8.1](skills/uten-game-dev-v1.8.1.zip)
+[Download v1.9.0](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.9.0.zip) · [Read SKILL.md](skills/u9-game-dev/SKILL.md) · [Interactive examples](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#skills) · [Previous release v1.8.2](skills/u9-game-dev-v1.8.2.zip)
 
 For a new game, review the supplied references and all key screens in one overview. After approval, try licensed assets first and batch the remaining artwork across screens. Check actual gameplay frames and illustrated controls before reporting a finished UI. For 3D games, plan texture, lighting and VFX needs alongside real model and material checks.
 

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from PIL import Image, ImageDraw
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"skills/uten-game-dev/scripts"))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"skills/u9-game-dev/scripts"))
 import visual_trace as vt
 
 

@@ -279,6 +279,7 @@ def baseline(data, plan):
         "gameplay": {k: clean(game.get(k)) for k in ("loop", "success", "failure", "replay")},
         "tasks": tasks, "pages": pages, "levels": stages, "tests": tests,
         "depth": depth, "depth_ids": tuple(checks),
+        "drawing": mapping(mapping(plan.get("scene_art")).get("drawing")),
         "craft": isinstance(craft, dict), "asset_roles": roles,
         "frames": frames, "visible_roles": [k for k in roles if k in items(evidence.get("roles"))],
         "item_icons": (mapping(craft).get("item_icons") is True and craft.get("management") is True
@@ -344,6 +345,10 @@ def starter(base, root):
                           for key, name in base["asset_roles"].items()]
     if base["item_icons"]:
         data.update(panel_items=[], panel_items_reason="")
+    if base["drawing"].get("version")==1:
+        data["drawing"] = [dict(id=j["id"],state=j["state"],level=j.get("level"),mode="",batch="",file="",code="",
+                                binding="",test="",hidden="",frame="",assessment="",reason="",adoption="")
+                           for j in base["drawing"]["jobs"]]
     if base["frames"]:
         for row in data.get("assets", []):
             if row["role"] in base["visible_roles"]:
@@ -418,6 +423,7 @@ class Report:
         self.images = images
         self.has_plan = has_plan
         self.gaps = []
+        self.visual_audit = []
         self.media = {}
         self.references = set()
         self.runtime = set()
@@ -588,6 +594,9 @@ class Report:
             self.check_panel_items()
         if self.base["frames"]:
             self.check_scene_art()
+        if self.base["drawing"].get("version")==1:
+            from visual_trace import verify
+            self.visual_audit = verify(self,self.base["drawing"])
         if self.base["depth"]:
             self.check_depth()
         if not self.runtime:
@@ -609,6 +618,17 @@ class Report:
                 test = tests.get(test.get("retest"), {})
             return test.get("_sha") if test.get("_done") else None
 
+        if self.base["drawing"].get("version")==1:
+            from visual_trace import size_and_difference
+            try:
+                pair = [tests.get(k,{}) for k in ("craft-scene","craft-change")]
+                a,b = [tests.get(v.get("retest"),{}) if v.get("_fixed") else v for v in pair]
+                size,_,_ = size_and_difference(self.root,a.get("screenshot"),b.get("screenshot"))
+                if (any(not a.get(k) or a.get(k)!=b.get(k) for k in ("viewport","scenario","state","level"))
+                        or a["viewport"]!=f"{size[0]}x{size[1]}"):
+                    self.gaps.append("动作前后须同视口、同场景、同状态和关卡，截图按 CSS 像素保存")
+            except (OSError,ValueError,ImportError,TypeError,AttributeError):
+                self.gaps.append("动作前后缺少相同尺寸、像素有改变的实机截图或缺 Pillow")
         seen = set()
         for key in self.base["frames"]:
             digest = capture(key)
@@ -1017,6 +1037,11 @@ def render(report):
         parts.append(f'<details id="gaps" open><summary>待修与未测 · {len(report.gaps)}</summary><ol>{todo}</ol></details>')
     else:
         parts.append('<p id="gaps">记录检查未发现缺项，仍需核对实际运行表现。</p>')
+    if report.visual_audit:
+        parts.append("<section><h2>从构图到实机</h2><p>逐层隐藏检查可见变化。调用方自报仍需对照工具日志，像素变化需结合画面判断。</p>")
+        for line in report.visual_audit:
+            parts.append("<article>"+esc(join(line))+"</article>")
+        parts.append("</section>")
     shown = set()
     for n, (key, heading) in enumerate(sections.items(), 1):
         parts.append(f'<section id="{key}"><h2><small>{n:02}</small>{heading}</h2>')
