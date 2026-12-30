@@ -1,7 +1,7 @@
 interface:
   display_name: "UTen Game Development"
-  short_description: "Plan games, compare UI and prototype with UTen MCP"
-  default_prompt: "Use $uten-game-dev to look up game feel in UTen and suggest two ways to improve jump timing using only free skill tools."
+  short_description: "Build and test complete games with UTen MCP"
+  default_prompt: "Use $uten-game-dev to make an original game, verify the playable build and deliver its progress report."
 
 dependencies:
   tools:

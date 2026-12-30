@@ -60,11 +60,11 @@
 1. 通过 Streamable HTTP 连接 UTen-Game-MCP，地址为 https://game.uten.cn/mcp
 按地址复用已有连接（包括旧名 uten），不要替换同名不同地址的配置。由我在浏览器中确认 OAuth，不要在聊天中索要密码或令牌。
 
-2. 使用 uten-game-dev v1.2.0。相同版本直接复用。缺少或过旧时下载官方包
-https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.2.0.zip
+2. 使用 uten-game-dev v1.5.0。相同版本直接复用。缺少或过旧时下载官方包
+https://raw.githubusercontent.com/UTenAI/uten-game-mcp/main/skills/uten-game-dev-v1.5.0.zip
 解压前核对 SHA-256，不一致就停止安装并报告。
-26e1ad54bf9f2e3096ae40b37747b1971dfa2d5e7c2ce47eac74d49b59573f62
-只安装 uten-game-dev/SKILL.md 和 uten-game-dev/agents/openai.yaml。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
+936ee4eb2144150655a8e84518279d9cd144fa8b39ba855ec61d8cac777fd5c8
+只安装 uten-game-dev/SKILL.md、uten-game-dev/agents/openai.yaml、uten-game-dev/scripts/game_progress.py 和 uten-game-dev/scripts/playtest_game.py。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
 
 3. 确认 Skill 可用后，把下方规则合并到项目根目录的 AGENTS.md，仅添加一次。文件缺失就新建，保留其他规则，有冲突先问我。Claude Code 使用 CLAUDE.md，同时将下方路径的 .agents/ 换成 .claude/。通过客户端导入时，在支持的项目指令中按已安装的技能名引用。不要修改全局设置。
 ## UTen game development
@@ -80,11 +80,17 @@ For video game development tasks, including research, design, planning, art dire
 
 ## 官方游戏开发 Skill
 
-**v1.2.0 更新** · 有匹配参考时，按每屏对应的实图和分区设计界面。新游戏逐步检查加载、开场、首次引导、撤掉提示后的独立操作、结算、再玩与恢复。换模型绘制时，请[按第 4 节导出参考图](examples/README.md)，将图片和对应的逐屏说明一起交给模型。只传文字摘要时，视觉匹配仍需核验。
+**v1.5.0 支持从一句话制作完整游戏。** 直接要求制作游戏时，客户端用 development_mode="build" 查询整游策划，查阅知识和许可素材，制作本地游戏、源码和 PROGRESS.html。报告包含原档参考、任务、逐关变化、实测、返修与缺口。需要先看方案时保留正式评审。制作本地游戏不会自动发布或消费。
 
-交付开发报告时，AI 应核对最终 HTML、版本及同目录的凭据，分享核验过的原件。未经核验的草案只供阅读，正式开发仍需用户明确确认。
+只写玩法也可以让 Skill 自主选材。在允许联网和取用素材时，按作品里的具体物件或动作查库，核对授权并记录素材出现的位置。对比时保留原始输入与首次试玩，检查动作是否看得清、操作是否有效。
 
-[下载 v1.2.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.2.0.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#skills)
+**本地 2D 工具。** 已有美术时直接使用 [UTen 2D Art 工具包](skills/uten-2d-art-v1.0.0.zip)，支持母版、切图质检、动作事件、视频提帧、地图及引擎导出。可通过免费工具 `prepare_2d_assets` 获取任务步骤和工具包摘要。离线处理无需 API Key。
+
+有匹配参考时，按每屏对应的实图和分区设计界面。新游戏逐步检查加载、开场、首次引导、撤掉提示后的独立操作、结算、再玩与恢复。换模型绘制时，请[按第 4 节导出参考图](examples/README.md)，将图片和对应的逐屏说明一起交给模型。只传文字摘要时，视觉匹配仍需核验。
+
+交付正式评审稿时，AI 应核对最终 HTML、版本及同目录的凭据，分享核验过的原件。未经核验的草案只供阅读，正式开发仍需用户明确确认。
+
+[下载 v1.5.0](https://github.com/UTenAI/uten-game-mcp/raw/refs/heads/main/skills/uten-game-dev-v1.5.0.zip) · [阅读 SKILL.md](skills/uten-game-dev/SKILL.md) · [官网交互示例](https://game.uten.cn/install?utm_source=github&utm_medium=referral&utm_campaign=uten_game_mcp#skills)
 
 开发报告用一张低清总览展示关键界面，与素材库参考逐屏对照。确认后先试装授权素材，再一次汇总缺件，跨屏合图。实机出现网页式卡片、默认按钮或整图热点时只能交付原型。3D 项目还会按需规划建模设定、材质贴图、环境、特效和界面分件，并核对实际模型和材质槽。
 

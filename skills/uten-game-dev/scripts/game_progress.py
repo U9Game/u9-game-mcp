@@ -1,0 +1,741 @@
+"""Build a private, self-contained development log. Python 3.9+, no network.
+
+python game_progress.py --project GAME --plan REV/plan.json --init
+python game_progress.py --project GAME --plan REV/plan.json --check
+
+Edit GAME/progress.json between runs. Keep plan ids. Use pending, doing, done,
+passed, failed, untested, or na with a reason. For a repaired failure keep its
+record, add fix and point retest at the id of a separate regression run.
+Optional runs: ["qa/first/run.json", "qa/phone/run.json"] imports playtest
+captures as observations. Fill tests separately. Use references_reason,
+assets_reason or knowledge_reason to explain why a source was not used.
+Project files are never executed. A check validates records, not gameplay.
+"""
+
+import argparse
+import base64
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import tempfile
+import unicodedata
+from datetime import datetime
+from pathlib import Path
+
+
+ROLES = {"home": "入口", "play": "游玩", "result": "结算", "save": "存档与恢复", "retry": "重试"}
+ROLE_ALIAS = {"hud": "play", "settlement": "result", "replay": "retry", "resume": "save", "opening": "home"}
+STATUS = {"pending": "待开发", "doing": "开发中", "done": "已实现", "passed": "记录通过",
+          "failed": "失败", "untested": "未测", "na": "不适用"}
+SECTIONS = {"tasks": "开发任务", "pages": "页面与流程", "levels": "关卡与目标",
+            "references": "参考图与取舍", "assets": "素材使用", "knowledge": "知识调用",
+            "tests": "验收与回归"}
+MARK = '<!doctype html>\n<!-- UTen game_progress v1 -->\n'
+IMAGE_LIMIT = 20 * 1024 * 1024
+SECRET = re.compile(r"(?i)ticket|authorization|bearer\s|api[_ -]?key|password|secret|(?:access|refresh)[_ -]?token|\btoken\b|cookie|密钥|sk-[\w-]{12,}|eyJ[\w-]+\.[\w-]+\.")
+
+
+def mapping(value):
+    return value if isinstance(value, dict) else {}
+
+
+def items(value):
+    return value if isinstance(value, list) else []
+
+
+def rows(value):
+    return [v for v in items(value) if isinstance(v, dict)]
+
+
+def clean(value):
+    """Only display selected, plain scalar fields, never serialized objects."""
+    if type(value) in (int, float):
+        return str(value)
+    if not isinstance(value, str):
+        return ""
+    text = re.sub(r"(https?://[^\s?#]+)[?#]\S+", r"\1", value.strip(), flags=re.I)
+    if SECRET.search(text) or re.search(r"(?i)https?://[^/\s]+@|file:|\b[a-z]:[\\/]|\\\\|/(?:home|Users|private)/", text):
+        return ""
+    return text[:2000]
+
+
+def join(values):
+    return " · ".join(filter(None, map(clean, values)))
+
+
+def esc(value):
+    return html.escape(clean(value))
+
+
+def read_json(path):
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(data, dict):
+        raise ValueError("Expected a JSON object")
+    return data
+
+
+def redact(*inputs):
+    # A ticket can also be pasted into a free-text field in the other file.
+    # Never forward tool text, credentials or arbitrary JSON in the report.
+    secrets = set()
+
+    def visit(value, strip=False):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key == "data" and value.get("type") == "image":
+                    continue
+                if not strip and SECRET.search(key) and isinstance(child, str) and child:
+                    secrets.add(child)
+                    if child.lower().startswith("bearer "):
+                        secrets.add(child[7:])
+                value[key] = visit(child, strip)
+        elif isinstance(value, list):
+            for i, child in enumerate(value):
+                value[i] = visit(child, strip)
+        elif strip and isinstance(value, str) and any(v and (v == value or (len(v) > 3 and v in value)) for v in secrets):
+            return ""
+        return value
+
+    for data in inputs:
+        visit(data)
+    if secrets:
+        for data in inputs:
+            visit(data, True)
+
+
+def read_plan(raw):
+    result = raw.get("response", raw)
+    result = result.get("result", result)
+    data = result.get("structuredContent", result.get("structured_content", result))
+    plan = mapping(data.get("design_plan", data))
+    if result.get("isError") or result.get("is_error") or not any(k in plan for k in
+            ("tasks", "screens", "planning", "gameplay", "visual_review", "first_play", "levels")):
+        raise ValueError("Invalid plan")
+    images = [r.get("data") for r in rows(result.get("content")) if r.get("type") == "image"]
+    return data, plan, images
+
+
+def plan_references(data, plan):
+    # Related search results alone are not evidence. Keep only bound rows and
+    # plan references. Count image blocks independently from text blocks.
+    planning = mapping(plan.get("planning"))
+    catalog = {clean(r.get("source_id")): r for r in rows(data.get("references"))}
+    refs = {}
+    for key, r in catalog.items():
+        if key and (r.get("image_number") or r.get("preview_sha256")):
+            refs[key] = dict(r, _catalog_only=False)
+    for r in rows(planning.get("references")):
+        key = clean(r.get("source_id") or r.get("id"))
+        if key:
+            refs[key] = {**catalog.get(key, {}), **r}
+            # Only an explicit catalogue entry can lack an image. An incomplete
+            # or damaged binding remains a verification failure.
+            original = catalog.get(key, {})
+            refs[key]["_catalog_only"] = r.get("scope") == "目录记录" and not any(
+                row.get("image_attached") or row.get("image_number") is not None
+                or row.get("preview_sha256") or row.get("sha256") for row in (r, original)
+            )
+    for screen in rows(mapping(plan.get("visual_review")).get("screens")):
+        drawing = mapping(screen.get("reference_drawing"))
+        if not drawing:
+            continue
+        key = clean(drawing.get("source_id") or screen.get("screen") or screen.get("id"))
+        row = refs.setdefault(key, dict(catalog.get(key, {})))
+        row.update(drawing)
+        row["_catalog_only"] = False
+        row["screens"] = join([row.get("screens"), screen.get("label") or screen.get("screen")])
+    for key, r in refs.items():
+        catalog_only = r.get("_catalog_only") is True
+        yield {
+            "id": clean(r.get("id")) or key, "source": key,
+            "name": join([r.get("game"), r.get("title") or r.get("display_title")]),
+            "_catalog_only": catalog_only,
+            "screens": clean(r.get("screens")), "image": "", "observed": "", "adoption": "",
+            "basis": "" if catalog_only else clean(r.get("observation")),
+            "fit": "" if catalog_only else clean(mapping(r.get("fit")).get("advice")),
+            "limit": "目录记录，未附图，不作视觉依据。" if catalog_only else join([
+                "仅可参考布局" if r.get("layout_only") is not False else "", r.get("limit"), r.get("redraw")]),
+            "image_number": r.get("image_number") if type(r.get("image_number")) is int else None,
+            "preview_sha256": clean(r.get("preview_sha256") or r.get("sha256")),
+        }
+
+
+def baseline(data, plan):
+    planning = mapping(plan.get("planning"))
+    game = mapping(plan.get("gameplay"))
+    board = mapping(data.get("ui_storyboard"))
+    count = board.get("requested_levels")
+    count = count if type(count) is int and count > 0 else 0
+    levels = rows(planning.get("levels")) or rows(game.get("levels")) or rows(plan.get("levels"))
+    basis = clean(planning.get("level_basis"))
+    phases = not count and ("阶段" in basis or "非新增关卡" in basis)
+    single = count == 1 or (not count and (phases or "单局" in basis or "无尽" in basis or
+                                          (len(levels) == 1 and levels[0].get("id") == "round")))
+    tasks, pages, stages, tests = [], [], [], []
+    for r in rows(plan.get("tasks")):
+        tasks.append(dict(id=clean(r.get("id")), name=clean(r.get("name") or r.get("output") or r.get("deliver")),
+                          owner=clean(r.get("owner")), depends=join(items(r.get("depends_on") or r.get("needs"))),
+                          accept=clean(r.get("accept"))))
+    for r in rows(plan.get("screens")) or rows(mapping(plan.get("visual_review")).get("screens")):
+        role = clean(r.get("role"))
+        pages.append(dict(id=clean(r.get("screen") or r.get("id")), role=ROLE_ALIAS.get(role, role),
+                          name=clean(r.get("label")), action=clean(r.get("primary") or r.get("action")),
+                          target=clean(r.get("return_to") or r.get("feedback"))))
+    if not phases:
+        for n, r in enumerate(levels, 1):
+            stages.append(dict(id=clean(r.get("id")) or str(n), name=clean(r.get("phase") or r.get("name")),
+                               objective=clean(r.get("objective")), change=clean(r.get("challenge") or r.get("change")),
+                               failure=clean(r.get("failure")), hint=clean(r.get("hint")), verify=clean(r.get("verify")),
+                               reward=clean(r.get("reward")), target=clean(r.get("target")), moves=clean(r.get("moves"))))
+    for r in rows(mapping(plan.get("first_play")).get("steps")):
+        tests.append(dict(id="first-" + clean(r.get("id")), name=clean(r.get("label")), kind="acceptance",
+                          steps=clean(r.get("action")), expected=clean(r.get("check") or r.get("feedback"))))
+    required = rows(mapping(plan.get("quality")).get("required"))
+    if required:
+        for r in required:
+            key = clean(r.get("id"))
+            kind = "regression" if key == "retest" else "acceptance"
+            tests.append(dict(id="quality-" + key, name="回归检查" if kind == "regression" else "交付验收",
+                              kind=kind, steps="", expected=clean(r.get("test"))))
+    else:
+        for n, criterion in enumerate(items(plan.get("acceptance") or data.get("acceptance")), 1):
+            if clean(criterion):
+                tests.append(dict(id=f"accept-{n}", name=f"计划验收 {n}", kind="acceptance", steps="", expected=clean(criterion)))
+    return {
+        "title": clean(plan.get("title") or mapping(plan.get("content")).get("title")),
+        "goal": clean(plan.get("goal") or data.get("goal")),
+        "mode": ("single" if single else "levels" if count or stages else ""),
+        "requested": count, "basis": basis, "phases": join([r.get("phase") for r in levels]) if phases else "",
+        "gameplay": {k: clean(game.get(k)) for k in ("loop", "success", "failure", "replay")},
+        "tasks": tasks, "pages": pages, "levels": stages, "tests": tests,
+        "references": list(plan_references(data, plan)),
+        "advice": clean(mapping(plan.get("first_look")).get("application_line")),
+        "suggestions": join(mapping(mapping(plan.get("knowledge")).get("skills")).keys()),
+    }
+
+
+def local_file(root, name):
+    # Reject absolute paths, UNC names, streams and traversal before doing I/O.
+    name = clean(name).replace("\\", "/")
+    if not name or ":" in name or name.startswith("/") or ".." in name.split("/"):
+        return
+    try:
+        path = (root / name).resolve(strict=True)
+        if path.is_relative_to(root) and path.is_file() and path.stat().st_size:
+            return path
+    except (OSError, RuntimeError, ValueError):
+        return
+
+
+def find_entry(root):
+    return next((name for name in ("index.html", "dist/index.html", "project.godot", "main.py", "game.py",
+                                   "Assets/Scenes/Main.unity", "main.lua") if local_file(root, name)), "")
+
+
+def starter(base, root):
+    data = dict(title=base["title"], build="", entry=find_entry(root), mode=base["mode"],
+                gameplay=base["gameplay"], runs=[], todo=[], untested=[])
+    for key in ("tasks", "pages", "levels"):
+        data[key] = [dict(row, status="pending", evidence="", screenshot="", reason="") for row in base[key]]
+    for role, name in ROLES.items():
+        if not any(p["role"] == role for p in data["pages"]):
+            data["pages"].append(dict(id=role, role=role, name=name, status="pending", evidence="", screenshot="", reason=""))
+    if not data["tasks"]:
+        data["tasks"].append(dict(id="game", name="", status="pending", evidence="", accept=""))
+    if not data["levels"] and data["mode"] != "single":
+        data["levels"].append(dict(id="1", name="", objective="", change="", failure="", status="pending", evidence="", screenshot=""))
+    data["references"] = [
+        dict(id=row["id"], source=row["source"], name=row["name"], status="na", reason="本次计划仅提供目录信息")
+        if row["_catalog_only"] else {k: row[k] for k in ("id", "source", "name", "image", "observed", "adoption")}
+        for row in base["references"]]
+    for key, fields in (("references", dict(image="", observed="", adoption="")),
+                        ("assets", dict(license="", file="", usage="", evidence="")), ("knowledge", dict(usage=""))):
+        data[key + "_reason"] = ""
+        if not data.get(key):
+            data[key] = [dict(id="", source="", **fields)]
+    tests = list(base["tests"])
+    for kind, name in (("acceptance", "玩法验收"), ("regression", "回归检查")):
+        if not any(t["kind"] == kind for t in tests):
+            tests.append(dict(id=kind, name=name, kind=kind, steps="", expected=""))
+    data["tests"] = [dict(t, status="untested", actual="", screenshot="", run="", fix="", retest="") for t in tests]
+    return data
+
+
+def image_uri(raw):
+    if raw.startswith(b"\x89PNG\r\n\x1a\n") and raw[12:16] == b"IHDR" and raw[-8:-4] == b"IEND":
+        mime = "png"
+    elif raw.startswith(b"\xff\xd8\xff") and raw.endswith(b"\xff\xd9"):
+        mime = "jpeg"
+    elif raw.startswith(b"RIFF") and raw[8:12] == b"WEBP" and int.from_bytes(raw[4:8], "little") + 8 == len(raw):
+        mime = "webp"
+    else:
+        raise ValueError("Unsupported image")
+    return "data:image/" + mime + ";base64," + base64.b64encode(raw).decode("ascii")
+
+
+def normalize_goal(text):
+    text = unicodedata.normalize("NFKC", text).casefold()
+    text = re.sub(r"第?\s*[一二三四五六七八九十百\d]+\s*[关章]|(?:level|stage)\s*\d+", "", text)
+    return re.sub(r"[\W_]", "", text)
+
+
+def record_name(row):
+    name = join([row.get("id"), row.get("name")])
+    return name or "未命名"
+
+
+def trace(steps):
+    """Keep control inputs. Avoid forwarding arbitrary text from keys and logs."""
+    actions = []
+    for step in rows(steps):
+        if len(step) != 1:
+            continue
+        key, value = next(iter(step.items()))
+        if key in ("move", "click") and len(items(value)) == 2 and all(type(v) in (float, int) for v in value):
+            actions.append(f"{key}({value[0]}, {value[1]})")
+        elif key in ("key", "down", "up") and re.fullmatch(r"[A-Za-z0-9+_-]{1,16}", clean(value)):
+            actions.append(key + " " + clean(value))
+        elif key == "wait" and type(value) is int:
+            actions.append(f"wait {value} ms")
+        elif key in ("shot", "press", "release", "reload"):
+            actions.append(key)
+    return " → ".join(actions)
+
+
+class Report:
+    def __init__(self, root, base, progress, images, has_plan):
+        self.root = root
+        self.base = base
+        self.progress = progress
+        self.images = images
+        self.has_plan = has_plan
+        self.gaps = []
+        self.media = {}
+        self.references = set()
+        self.runtime = set()
+        self.runs = []
+        self.mode = clean(progress.get("mode")) or base["mode"]
+        self.game = {k: clean(mapping(progress.get("gameplay")).get(k)) or v for k, v in base["gameplay"].items()}
+        self.entry = clean(progress.get("entry")) if progress.get("entry") else find_entry(root)
+        self.records = {section: self.merge(section) for section in SECTIONS}
+        self.verify()
+
+    def merge(self, section):
+        supplied = self.progress.get(section, [])
+        if not isinstance(supplied, list) or len(rows(supplied)) != len(supplied):
+            self.gaps.append(SECTIONS[section] + "需要对象数组")
+        existing = {}
+        for raw in rows(supplied):
+            # Only plain fields can be rendered. Internal flags are computed here.
+            r = {k: clean(v) for k, v in raw.items() if not k.startswith("_")}
+            if not any(r.values()) and section in ("assets", "knowledge", "references"):
+                continue
+            key = r.get("id")
+            if not key or key in existing:
+                self.gaps.append(f"{SECTIONS[section]}缺少唯一 ID · {record_name(r)}")
+                key = f"#{len(existing) + 1}"
+            existing[key] = r
+        merged = []
+        for expected in self.base.get(section, []):
+            actual = existing.pop(expected["id"], {})
+            if section == "references":
+                row = {**actual, **expected}
+                if expected["_catalog_only"]:
+                    # A local image or note cannot retroactively bind an archive preview.
+                    merged.append(dict(expected, status="na", reason=actual.get("reason", "")))
+                    continue
+                for k in ("image", "observed", "adoption", "reason", "status"):
+                    row[k] = actual.get(k, "")
+                row["_bound"] = True
+            else:
+                row = {**expected, **{k: v for k, v in actual.items() if v}}
+                if section == "tests":
+                    row["kind"] = expected["kind"]
+                    if expected["expected"] and row["expected"] != expected["expected"]:
+                        self.gaps.append(record_name(row) + " · 验收条件与计划不一致")
+                        row["original"] = expected["expected"]
+                if section == "levels" and expected["objective"] != row["objective"]:
+                    row["original"] = expected["objective"]
+            merged.append(row)
+        merged.extend(existing.values())
+        return merged
+
+    def picture(self, r, reference=False):
+        name = record_name(r)
+        path = r.get("image" if reference else "screenshot")
+        digest = r.get("preview_sha256")
+        try:
+            bound = reference and r.get("_bound")
+            if bound:
+                n = r.get("image_number")
+                if type(n) is not int or n < 1 or not digest:
+                    raise ValueError()
+            if bound and (self.images or not path):
+                if n > len(self.images):
+                    raise ValueError()
+                encoded = self.images[n - 1]
+                if not isinstance(encoded, str) or len(encoded) > IMAGE_LIMIT * 1.34:
+                    raise ValueError()
+                raw = base64.b64decode(encoded, validate=True)
+            else:
+                file = local_file(self.root, path)
+                if not file or file.stat().st_size > IMAGE_LIMIT:
+                    raise ValueError()
+                raw = file.read_bytes()
+            sha = hashlib.sha256(raw).hexdigest()
+            if len(raw) > IMAGE_LIMIT or (digest and sha != digest.lower()):
+                raise ValueError()
+            if not reference and sha in self.references:
+                self.gaps.append(name + " · 请用运行截图替换参考图")
+                return
+            if sha not in self.media:
+                self.media[sha] = image_uri(raw)
+            (self.references if reference else self.runtime).add(sha)
+            r["_sha"] = sha
+        except (OSError, ValueError):
+            self.gaps.append(name + (" · 参考图缺失或摘要不符" if reference else " · 截图缺失或格式无效"))
+
+    def import_runs(self):
+        # Only read paths expressly selected in progress.json. Do not crawl
+        # other captures or mark a gameplay test passed from a page load.
+        selected = self.progress.get("runs", [])
+        if not isinstance(selected, list):
+            self.gaps.append("runs 需为采集记录路径数组")
+        for name in items(selected):
+            path = local_file(self.root, name)
+            try:
+                if not path or path.suffix.lower() != ".json" or path.stat().st_size > 2 * 1024 * 1024:
+                    raise ValueError()
+                run = read_json(path)
+                redact(run)
+                width, height = items(run.get("viewport"))
+                counts = [run.get(k) for k in ("runtime_errors", "console_errors", "external_requests")]
+                if any(type(n) is not int or n < 0 for n in [width, height, *counts]):
+                    raise ValueError()
+            except (ValueError, OSError):
+                self.gaps.append("无法读取试玩记录 · " + (clean(name) or "检查路径"))
+                continue
+            failed = run.get("completed") is not True or run.get("overflow") is not False or any(counts)
+            if failed and not any(r.get("_fixed") and r.get("run") == name for r in self.records["tests"]):
+                self.gaps.append(name + " · 核对采集异常，关联失败及复测记录")
+            device = "模拟触控" if run.get("touch_simulated") else "桌面"
+            summary = dict(name=clean(name), viewport=f"{width} × {height} · {device}",
+                           actions=trace(run.get("steps")), errors=f"运行 {counts[0]} · 控制台 {counts[1]} · 外部请求 {counts[2]}",
+                           overflow={True: "有", False: "无"}.get(run.get("overflow"), "未测"),
+                           capture="已完成" if run.get("completed") is True else "未完成")
+            self.runs.append(summary)
+            if not items(run.get("frames")):
+                self.gaps.append(name + " · 采集没有画面")
+            for frame in items(run.get("frames")):
+                if not re.fullmatch(r"[A-Za-z0-9_-]+\.png", clean(frame)):
+                    self.gaps.append(name + " · 采集画面名称无效")
+                    continue
+                shot = dict(name=clean(frame), screenshot=(path.parent / frame).relative_to(self.root).as_posix())
+                self.picture(shot)
+                self.runs.append(shot)
+
+    def verify(self):
+        if not self.progress:
+            self.gaps.append("未提供进度记录，计划条目均待核实")
+        if not local_file(self.root, self.entry):
+            self.gaps.append("未找到游戏入口文件，请核对 entry")
+        if not clean(self.progress.get("build")):
+            self.gaps.append("补充本次核验的构建版本")
+        if self.mode not in ("levels", "single"):
+            self.gaps.append("请注明模式 levels 或 single")
+        if self.mode == "single" and self.base["requested"] > 1:
+            self.gaps.append("单局模式与计划要求的关卡数不符")
+        for key in ("references", "assets", "knowledge"):
+            if not self.records[key] and not clean(self.progress.get(key + "_reason")):
+                self.gaps.append("缺少" + SECTIONS[key] + "记录或未采用原因")
+            for r in self.records[key]:
+                if r.get("_catalog_only"):
+                    continue
+                if r.get("status") == "na" and r.get("reason") and key != "references":
+                    continue
+                required = {"references": ("source", "observed", "adoption"),
+                            "knowledge": ("source", "usage"), "assets": ("source", "license", "usage", "evidence")}
+                missing = [field for field in required[key] if not r.get(field)]
+                if missing:
+                    self.gaps.append(record_name(r) + " · 补充 " + " / ".join(missing))
+                if key == "references":
+                    self.picture(r, True)
+                if key == "assets" and r.get("file") and not local_file(self.root, r["file"]):
+                    self.gaps.append(record_name(r) + " · 素材文件未找到")
+        for section, entries in self.records.items():
+            if section != "references":
+                for r in entries:
+                    if r.get("screenshot"):
+                        self.picture(r)
+        self.check_work()
+        self.check_tests()
+        self.import_runs()
+        if not self.runtime:
+            self.gaps.append("缺少可读取的运行截图")
+        for key, label in (("untested", "未测"), ("todo", "待办")):
+            value = self.progress.get(key, [])
+            if not isinstance(value, list):
+                self.gaps.append(label + "需为字符串数组")
+            for item in items(value):
+                self.gaps.append(label + " · " + (clean(item) or "补充说明"))
+
+    def check_work(self):
+        if not self.records["tasks"] or all(r.get("status") == "na" for r in self.records["tasks"]):
+            self.gaps.append("缺少开发任务")
+        roles = set()
+        objectives = {}
+        levels = self.records["levels"]
+        if len(levels) < self.base["requested"]:
+            self.gaps.append(f"要求 {self.base['requested']} 关，仅记录 {len(levels)} 关")
+        if not levels and self.mode == "levels":
+            self.gaps.append("缺少逐关进度")
+        if self.mode == "single" and not levels and not all(self.game[k] for k in ("success", "failure", "replay")):
+            self.gaps.append("补充单局目标、失败条件和重开方式")
+        for key in ("tasks", "pages", "levels"):
+            for r in self.records[key]:
+                name = record_name(r)
+                status = r.get("status", "pending")
+                if key == "pages":
+                    role = ROLE_ALIAS.get(r.get("role"), r.get("role"))
+                    roles.add(role)
+                if status == "na" and r.get("reason") and (key == "tasks" or
+                        (key == "pages" and (role not in ROLES or (role == "save" and self.mode == "single")))):
+                    continue
+                if key == "levels":
+                    goal = normalize_goal(r.get("objective", ""))
+                    if not goal or not r.get("failure") or (len(levels) > 1 and not r.get("change")):
+                        self.gaps.append(name + " · 核对目标、挑战变化和失败条件")
+                    if goal and goal in objectives:
+                        self.gaps.append(name + " · 关卡目标重复，请与 " + objectives[goal] + " 区分")
+                    objectives[goal] = name
+                if status not in ("done", "passed"):
+                    self.gaps.append(name + " · " + ("核对豁免条件与原因" if status == "na" else STATUS.get(status, "未知状态")))
+                elif not r.get("evidence"):
+                    self.gaps.append(name + " · 实现缺少证据")
+                else:
+                    r["_done"] = True
+        for role, label in ROLES.items():
+            if role not in roles:
+                self.gaps.append("未记录页面或操作 · " + label)
+
+    def check_tests(self):
+        tests = self.records["tests"]
+        passed = set()
+        for r in tests:
+            r.setdefault("status", "untested")
+            if r.get("kind") not in ("acceptance", "regression"):
+                self.gaps.append(record_name(r) + " · 注明验收或回归")
+            if r["status"] == "passed" and all(r.get(k) for k in ("steps", "expected", "actual")):
+                r["_done"] = True
+                if r.get("kind") == "regression":
+                    passed.add(r.get("id"))
+        for r in tests:
+            if r.get("_done") or (r["status"] == "na" and r.get("reason")):
+                continue
+            if r["status"] == "failed" and r.get("fix") and r.get("retest") and r.get("retest") in passed and r.get("actual"):
+                r["_fixed"] = True
+                continue
+            note = {"failed": "失败，补充返修及通过的回归记录", "passed": "缺步骤、预期或实测"}.get(r["status"], "未通过验收")
+            self.gaps.append(record_name(r) + " · " + note)
+        for kind, name in (("acceptance", "验收"), ("regression", "回归")):
+            if not any(r.get("kind") == kind and (r.get("_done") or r.get("_fixed")) for r in tests):
+                self.gaps.append("缺少有实测记录且通过的" + name)
+
+
+FIELDS = {
+    "tasks": (("owner", "负责人"), ("depends", "前置任务"), ("accept", "验收条件")),
+    "pages": (("role", "用途"), ("action", "操作"), ("target", "去向")),
+    "levels": (("original", "计划目标"), ("objective", "目标"), ("target", "目标值"), ("moves", "步数"),
+               ("change", "挑战变化"), ("hint", "提示"), ("failure", "失败条件"), ("verify", "验收方式"), ("reward", "奖励")),
+    "references": (("source", "出处"), ("screens", "对应页面"), ("basis", "计划观察"), ("fit", "适用范围"),
+                   ("limit", "限制"), ("observed", "读图记录"), ("adoption", "实际取舍")),
+    "assets": (("source", "来源"), ("license", "授权"), ("file", "工程文件"), ("usage", "使用位置与处理")),
+    "knowledge": (("source", "调用来源"), ("usage", "应用与取舍")),
+    "tests": (("steps", "步骤"), ("original", "计划验收"), ("expected", "预期"), ("actual", "实测"),
+              ("run", "采集记录"), ("fix", "返修"), ("retest", "复测编号")),
+    "runs": (("viewport", "视口"), ("capture", "采集状态"), ("actions", "操作顺序"), ("errors", "错误与请求"), ("overflow", "画面溢出")),
+}
+
+
+def fields(row, labels):
+    pairs = "".join(f"<dt>{label}</dt><dd>{esc(row[k])}</dd>" for k, label in labels if row.get(k))
+    return f"<dl>{pairs}</dl>" if pairs else ""
+
+
+def card(report, section, row, shown):
+    name = esc(record_name(row))
+    status = row.get("status", "pending" if section in ("tasks", "pages", "levels") else "")
+    label = STATUS.get(status, "状态未知" if status else "")
+    tone = "warn" if status == "failed" else ""
+    if row.get("_done"):
+        tone = "ok"
+    elif status in ("done", "passed"):
+        label, tone = "证据不足", "warn"
+    if row.get("_fixed"):
+        label = "失败后已复测"
+    if section == "tests":
+        label = {"acceptance": "验收", "regression": "回归"}.get(row.get("kind"), "测试") + " · " + label
+    body = fields(row, FIELDS[section] + (("evidence", "证据"), ("reason", "说明")))
+    sha = row.get("_sha")
+    media = ""
+    if sha:
+        kind = "计划参考图 · 摘要一致" if section == "references" and row.get("_bound") and row.get("preview_sha256") else (
+            "本地参考图" if section == "references" else "运行截图")
+        if sha in shown:
+            media = f'<a class="link" href="#p{sha}">{kind} ↗ {sha[:12]}</a>'
+        else:
+            shown.add(sha)
+            media = (f'<figure id="p{sha}"><a href="#p{sha}"><img loading="lazy" src="{report.media[sha]}" alt="{name}"></a>'
+                     f'<figcaption>{kind} · SHA-256 {sha[:12]} <a href="#{section}">收起</a></figcaption></figure>')
+    elif section == "references" and not row.get("_catalog_only"):
+        media = '<p class="missing">原图未核实，不能据此确认视觉细节。</p>'
+    return (f'<article><div><header><h3>{name}</h3><b class="{tone}">{label}</b></header>'
+            f'{body}</div>{media}</article>')
+
+
+STYLE = """
+*{box-sizing:border-box}html{background:#f4f3ed;color:#193331;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+body{max-width:1110px;margin:auto;padding:32px 4vw 64px}a{color:inherit;text-underline-offset:4px}
+h1,h2,h3,p,figure,dl{margin:0}h1{font-size:clamp(28px,4vw,50px);line-height:1.24;letter-spacing:-.03em;margin:20px 0 10px}
+h2{font-size:22px;margin:36px 0 14px}h2 small{font:15px monospace;color:#477770;margin-right:14px}
+h3{font-size:17px;line-height:1.55}small,dt,figcaption,.note{color:#56716e;font-size:14px}
+.top,header,nav,figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.top{font-size:13px;letter-spacing:.06em;font-weight:600}main,article,dd{overflow-wrap:anywhere;min-width:0}
+.hero{background:#143b37;color:#fafbf4;padding:clamp(18px,4vw,40px);border-radius:18px;margin:18px 0}
+.hero p,.hero dt{color:#d5e6e1}.hero dl{margin-top:20px}.hero h1{max-width:24em}
+.stats{margin-top:26px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #4d6b66;padding-top:18px;gap:18px}
+strong{display:block;color:#d5f1b2;font:500 34px/1.2 system-ui;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px}nav{flex-wrap:wrap;font-size:14px;margin:24px 0}nav a{text-decoration:none}
+nav a:hover,.link{color:#116e62;text-decoration:underline}.note{margin:10px 0 16px}
+article{border-top:1px solid #ccd5cf;background:#fffefa;padding:19px 21px}
+article:first-of-type{border-radius:12px 12px 0 0}article:last-of-type{border-radius:0 0 12px 12px}
+article:only-of-type{border-radius:12px}b{flex:none;background:#eeefec;border-radius:5px;padding:2px 8px;font-size:13px;color:#556563}
+b:empty{display:none}.ok{background:#dff2e9;color:#115f50}.warn,.missing{color:#99421e;background:#ffebdb}
+.missing{padding:10px 15px;margin-top:16px;border-radius:6px}.link{font-size:14px}
+dl{display:grid;grid-template-columns:7em 1fr;gap:5px 12px;margin-top:12px}dd{margin:0;font-size:15px;white-space:pre-wrap}
+figure{margin-top:14px;background:#eeefea;border-radius:8px;padding:12px}img{display:block;width:100%;max-height:380px;object-fit:contain;cursor:zoom-in}
+figure:target img{max-height:none;cursor:auto}figure:target{outline:2px solid #25635d}
+figcaption{font:13px/1.6 monospace;padding-top:10px}figure:not(:target) figcaption a{display:none}
+details{padding:18px 24px;border-radius:12px;background:#fff6e7;color:#753d23}summary{font-weight:700;cursor:pointer}
+ol{margin-bottom:0;padding-left:24px}li{padding:5px 0}footer{margin-top:36px;border-top:1px solid #ccd5cf;padding-top:20px}
+@media(max-width:650px){body{padding:18px 12px}.top,header{flex-wrap:wrap}.stats{grid-template-columns:repeat(2,1fr)}
+dl{grid-template-columns:4em 1fr;gap:6px 10px}article{padding:14px}nav{justify-content:start;gap:8px 19px}.top{font-size:12px}}
+@media print{nav{display:none}article,figure{break-inside:avoid}body{padding:0}*{print-color-adjust:exact}img{max-height:60vh}}
+"""
+
+
+def render(report):
+    data, base = report.progress, report.base
+    title = esc(data.get("title")) or esc(base["title"]) or "游戏开发进度"
+    stamp = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %z")
+    mode = {"single": "单局", "levels": "关卡制"}.get(report.mode, "模式未注明")
+    origin = "已读取计划" if report.has_plan else "未提供计划，无法核对计划覆盖"
+    counts = []
+    for key, caption in (("tasks", "有证据的任务"), ("tests", "有实测的通过记录")):
+        entries = report.records[key]
+        counts.append((f"{sum(bool(r.get('_done')) for r in entries)} / {len(entries)}", caption))
+    counts.extend([(len(report.runtime), "运行截图"), (len(report.gaps), "待核对与返修")])
+    stats = "".join(f"<span><strong>{n}</strong>{label}</span>" for n, label in counts)
+    info = fields({"build": data.get("build"), "entry": report.entry, **report.game},
+                  (("build", "构建版本"), ("entry", "工程入口"), ("loop", "玩法循环"),
+                   ("success", "达成条件"), ("failure", "失败条件"), ("replay", "重开")))
+    sections = dict(SECTIONS)
+    entries = dict(report.records)
+    if report.runs:
+        sections["runs"] = "运行采集"
+        entries["runs"] = report.runs
+    nav = "".join(f'<a href="#{k}">{v}</a>' for k, v in sections.items())
+    parts = [MARK, f"""<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>{title} · 开发进度</title><style>{STYLE}</style></head><body><main>
+<div class="top"><span>UTen　/　游戏开发进度</span><time>{stamp}</time></div>
+<div class="hero"><div>{origin}　·　{mode}</div><h1>{title}</h1><p>{esc(base['goal'])}</p>
+{info}<div class="stats">{stats}</div></div>
+<p class="note">计划用于对照，实施与测试结果来自本地记录。脚本仅检查记录和文件，不运行游戏，也不授予开发、验收或发布许可。</p>
+<nav><a href="#gaps">待修清单</a>{nav}</nav>"""]
+    if report.gaps:
+        todo = "".join(f"<li>{esc(item)}</li>" for item in report.gaps)
+        parts.append(f'<details id="gaps" open><summary>待修与未测 · {len(report.gaps)}</summary><ol>{todo}</ol></details>')
+    else:
+        parts.append('<p id="gaps">记录检查未发现缺项，仍需核对实际运行表现。</p>')
+    shown = set()
+    for n, (key, heading) in enumerate(sections.items(), 1):
+        parts.append(f'<section id="{key}"><h2><small>{n:02}</small>{heading}</h2>')
+        note = {"levels": join([base["basis"], base["phases"]]),
+                "references": join([base["advice"], "点图查看大图。档案图仅用于对照，不能据此推断素材授权。"]),
+                "knowledge": "计划建议，尚需核对实际调用 · " + base["suggestions"] if base["suggestions"] else ""}.get(key)
+        if note:
+            parts.append(f'<p class="note">{esc(note)}</p>')
+        if not entries[key]:
+            empty = "单局按达成条件、失败与重开核对。" if key == "levels" and report.mode == "single" else "未记录"
+            parts.append(f'<article>{esc(data.get(key + "_reason")) or empty}</article>')
+        for r in entries[key]:
+            parts.append(card(report, key, r, shown))
+        parts.append("</section>")
+    parts.append('<footer class="note">本地离线报告　·　含参考图与运行证据，请按来源授权范围保存。　<a href="#">返回顶部</a></footer></main></body></html>')
+    return "".join(parts)
+
+
+def save_report(out, text):
+    if out.suffix.lower() != ".html" or out.is_symlink():
+        raise ValueError("Invalid HTML path")
+    if out.exists():
+        with out.open("rb") as f:
+            if f.read(len(MARK)) != MARK.encode():
+                raise ValueError("Refusing to overwrite an unrelated file")
+    with tempfile.NamedTemporaryFile(dir=out.parent, delete=False) as tmp:
+        name = Path(tmp.name)
+        try:
+            tmp.write(text.encode("utf-8"))
+            tmp.close()
+            os.replace(name, out)
+        finally:
+            name.unlink(missing_ok=True)
+
+
+def main(argv=None):
+    cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    cli.add_argument("--project", type=Path, default=Path.cwd(), help="existing game directory")
+    cli.add_argument("--plan", type=Path, help="MCP result or structuredContent (default GAME/plan.json)")
+    cli.add_argument("--progress", type=Path, help="local record (default GAME/progress.json)")
+    cli.add_argument("--out", type=Path, help="HTML destination (default GAME/PROGRESS.html)")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--init", action="store_true", help="write a new editable template, never overwrite")
+    mode.add_argument("--check", action="store_true", help="export, then exit 1 for gaps, 0 for complete records")
+    args = cli.parse_args(argv)
+    try:
+        root = args.project.resolve(strict=True)
+        if not root.is_dir():
+            cli.error("--project must be a game directory")
+        plan = args.plan or root / "plan.json"
+        progress = args.progress or root / "progress.json"
+        out = args.out or root / "PROGRESS.html"
+        if plan.resolve() == progress.resolve() or out.resolve() in (plan.resolve(), progress.resolve()):
+            cli.error("Use different paths for plan, progress and report")
+        has_plan = args.plan is not None or plan.exists()
+        raw = read_json(plan) if has_plan else {}
+        log = read_json(progress) if not args.init and (args.progress is not None or progress.exists()) else {}
+        redact(raw, log)
+        data, design, images = read_plan(raw) if has_plan else ({}, {}, [])
+        base = baseline(data, design)
+        if args.init:
+            if progress.suffix.lower() != ".json" or progress.exists() or progress.is_symlink():
+                cli.error("Choose a new progress JSON path. Existing records are preserved.")
+            with progress.open("x", encoding="utf-8") as f:
+                json.dump(starter(base, root), f, ensure_ascii=False, indent=2)
+            print("Created progress template. Fill actual evidence before checking.")
+            return 0
+        report = Report(root, base, log, images, has_plan)
+        save_report(out, render(report))
+        print(f"Exported offline HTML. Gaps: {len(report.gaps)}. Runtime images: {len(report.runtime)}.")
+        return int(args.check and bool(report.gaps))
+    except (OSError, ValueError, AttributeError, TypeError, RecursionError, RuntimeError) as exc:
+        cli.error(f"Cannot export ({type(exc).__name__}). Check JSON, project and output paths. Use a new .html file.")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
