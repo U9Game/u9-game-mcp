@@ -43,8 +43,18 @@ def photo(root, name):
 def prepare(root, raw, batch):
     """Require an authored revision. Bare archive screenshots can never satisfy a study."""
     from PIL import Image
-    data, plan, blocks = read_plan(raw)
-    spec = plan["scene_art"]["drawing"]
+    from game_progress import check_lookups, local_drawing, session
+    state = session(root)
+    if raw is None:
+        check(state.get("access") in ("offline","free","unavailable"),"Missing plan or access scope")
+        check(clean(state.get("reason")), "Explain offline, free or unavailable access")
+        spec, blocks = local_drawing(), []
+    else:
+        _, plan, blocks = read_plan(raw)
+        spec = plan["scene_art"]["drawing"]
+    _, issues = check_lookups(root, raw is not None)
+    if state.get("access") != "unavailable":
+        check(not issues, "Before drawing verify this build's lookups: " + " / ".join(issues))
     refs = {r["source_id"]:r for r in spec["references"]}
     jobs = {j["id"]:j for j in spec["jobs"]}
     key = batch["id"]
@@ -229,7 +239,9 @@ def main():
     args=cli.parse_args()
     root=args.project.resolve(strict=True)
     if args.prepare:
-        print(json.dumps(prepare(root,read_json(args.plan or root/"plan.json"),read_json(args.prepare)),ensure_ascii=False))
+        plan = args.plan or root/"plan.json"
+        raw = read_json(plan) if args.plan or plan.exists() else None
+        print(json.dumps(prepare(root,raw,read_json(args.prepare)),ensure_ascii=False))
     else:
         entry=record(root,args.record,read_json(args.actual),args.output)
         print(entry["id"],entry["via"],entry["actual_count"],entry["output"]["sha256"])

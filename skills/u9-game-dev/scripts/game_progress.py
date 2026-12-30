@@ -1006,6 +1006,7 @@ def render(report):
     stamp = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %z")
     mode = {"single": "单局", "levels": "关卡制"}.get(report.mode, "模式未注明")
     origin = "已读取计划" if report.has_plan else "未提供计划，无法核对计划覆盖"
+    origin += " · " + getattr(report, "lookup_status", "线上检索未核对")
     counts = []
     for key, caption in (("tasks", "有证据的任务"), ("tests", "有实测的通过记录")):
         entries = report.records[key]
@@ -1078,6 +1079,74 @@ def save_report(out, text):
             name.unlink(missing_ok=True)
 
 
+LOOKUPS = {"genre":"get_catalog","project":"get_catalog","screens":"search_archived_screens",
+           "skills":"list_skills","assets":"list_assets"}
+
+
+def local_drawing():
+    """A project-owned layout still needs image-call and visible-use checks without a plan."""
+    roles = [("opening","home"), ("stage-1","hud"), ("action","hud"), ("controls","hud"),
+             ("payoff","victory"), ("failure","failure")]
+    return dict(version=1, references=[], jobs=[dict(id=k,state=s,source_ids=[],improve="") for k,s in roles])
+
+
+def session(root, create=False):
+    """New build marker persists independently of an editable progress template."""
+    from uuid import uuid4
+    path = root / ".u9-build.json"
+    if path.is_symlink():
+        raise ValueError("Unsafe build marker")
+    if create and not path.exists():
+        with path.open("x", encoding="utf8") as handle:
+            json.dump({"build_id":uuid4().hex, "access":"connected", "reason":"",
+                       "receipts":[], "decisions":{}},handle,indent=2)
+    if not path.exists():
+        return {}
+    row = read_json(path)
+    if not isinstance(row,dict) or not re.fullmatch("[a-f0-9]{32}",str(row.get("build_id",""))):
+        raise ValueError("Invalid build marker")
+    return row
+
+
+def check_lookups(root, has_plan):
+    state = session(root)
+    if not state:
+        return "未建立在线检索记录，不能认定用过线上服务", []
+    mode = state.get("access")
+    if mode in ("offline","unavailable"):
+        reason = state.get("reason")
+        proof = isinstance(reason,str) and reason.strip()
+        if mode == "offline":
+            return "明确离线，未核验线上服务", ([] if proof else ["离线须有明确的禁网或未获外部访问许可的依据"])
+        return "线上能力未核验", ["检索服务不可用，记录真实错误，不能认定通过线上检查"]
+    if mode not in ("connected","free"):
+        return "须确认检索范围", ["access 须为 connected、free、offline 或 unavailable"]
+    found = set()
+    issues = []
+    for item in rows(state.get("receipts")):
+        step = item.get("step")
+        if (not isinstance(step,str) or step not in LOOKUPS or item.get("tool") != LOOKUPS[step]
+                or item.get("build_id") != state["build_id"]
+                or not re.fullmatch("[a-f0-9]{64}",str(item.get("result_sha256","")))
+                or type(item.get("count")) is not int or item["count"] < 0):
+            issues.append("目录回执与本项目或查询步骤不符")
+            continue
+        found.add(step)
+    for step, tool in LOOKUPS.items():
+        if step not in found:
+            issues.append("缺少本次免费查询回执 " + tool + " · " + step)
+    decisions = mapping(state.get("decisions"))
+    for name in ("screens","skills","assets"):
+        if not isinstance(decisions.get(name),str) or not decisions[name].strip():
+            issues.append("补充候选、取舍或真实未命中原因 · " + name)
+    if mode == "connected" and not has_plan:
+        issues.append("缺少策划回包，核实授权并用同一 delivery_id 恢复。只允许免费查询时用 free 并说明原因")
+    if mode == "free" and (not isinstance(state.get("reason"),str) or not state["reason"].strip()):
+        issues.append("记录只使用免费目录的原因")
+    scope = "已提供策划" if has_plan else "仅目录，未核验付费交付"
+    return f"本地核对查询回执 {len(found)}/5 · {scope}。回执与采用分开核对", issues
+
+
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     cli.add_argument("--project", type=Path, default=Path.cwd(), help="existing game directory")
@@ -1087,6 +1156,8 @@ def main(argv=None):
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--init", action="store_true", help="write a new editable template, never overwrite")
     mode.add_argument("--check", action="store_true", help="export, then exit 1 for gaps, 0 for complete records")
+    mode.add_argument("--preflight", action="store_true", help="start a private lookup record before production")
+    mode.add_argument("--verify-lookups", action="store_true", help="verify the free catalogue replies for this build")
     args = cli.parse_args(argv)
     try:
         root = args.project.resolve(strict=True)
@@ -1098,19 +1169,38 @@ def main(argv=None):
         if plan.resolve() == progress.resolve() or out.resolve() in (plan.resolve(), progress.resolve()):
             cli.error("Use different paths for plan, progress and report")
         has_plan = args.plan is not None or plan.exists()
+        if args.preflight:
+            current = session(root, True)
+            print("build_id", current["build_id"])
+            print("Save per-step build_receipt and decisions in .u9-build.json. Free queries first: get_catalog genre/project, search_archived_screens, list_skills, list_assets. File delivery and credit authorization are separate.")
+            return 0
         raw = read_json(plan) if has_plan else {}
         log = read_json(progress) if not args.init and (args.progress is not None or progress.exists()) else {}
         redact(raw, log)
         data, design, images = read_plan(raw) if has_plan else ({}, {}, [])
+        if args.verify_lookups:
+            if not session(root):
+                print("Missing .u9-build.json. Run --preflight before starting.")
+                return 1
+            status, errors = check_lookups(root, has_plan)
+            print(status, *errors, sep="\n")
+            return int(bool(errors))
         base = baseline(data, design)
+        if not has_plan and (args.init or session(root)):
+            base["drawing"] = local_drawing()
         if args.init:
             if progress.suffix.lower() != ".json" or progress.exists() or progress.is_symlink():
                 cli.error("Choose a new progress JSON path. Existing records are preserved.")
+            if not has_plan or mapping(design.get("scene_art")).get("drawing"):
+                current = session(root, True)
+                print("Run --verify-lookups before drawing. Free catalogue checks use build_id", current["build_id"])
             with progress.open("x", encoding="utf-8") as f:
                 json.dump(starter(base, root), f, ensure_ascii=False, indent=2)
             print("Created progress template. Fill actual evidence before checking.")
             return 0
         report = Report(root, base, log, images, has_plan)
+        report.lookup_status, errors = check_lookups(root, has_plan)
+        report.gaps.extend(errors)
         save_report(out, render(report))
         print(f"Exported offline HTML. Gaps: {len(report.gaps)}. Runtime images: {len(report.runtime)}.")
         return int(args.check and bool(report.gaps))
