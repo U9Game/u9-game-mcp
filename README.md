@@ -73,11 +73,31 @@ Set up U9 Game Development MCP, the official Skill and the short project rule in
 1. Connect U9-Game-MCP via Streamable HTTP at https://mcp.uuu9.com/mcp
 Reuse the connection by URL. If an existing U9 connection points elsewhere, ask before updating the endpoint and keep its name. Never overwrite a conflicting entry. Let me approve OAuth in the browser. Never ask for credentials in chat.
 
-2. Use u9-game-dev v1.11.1. Reuse an identical version. If missing or outdated, download
-https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.11.1.zip
+2. Use u9-game-dev v1.14.0. Reuse an identical version. If missing or outdated, download
+https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.14.0.zip
 Verify SHA-256 before extraction. Reject mismatches.
-4986fca4a32539f234fd9080906b9fdd39284ba5cca9b76d6882a5adff7efa26
-Install only u9-game-dev/SKILL.md, u9-game-dev/agents/openai.yaml, u9-game-dev/references/scene-art.md, u9-game-dev/scripts/game_progress.py, u9-game-dev/references/visual-trace.md, u9-game-dev/scripts/visual_trace.py, u9-game-dev/scripts/icon_sheet.py, u9-game-dev/references/playable-challenges.md, u9-game-dev/scripts/check_routes.py and u9-game-dev/scripts/playtest_game.py under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
+3748dc526c28e658835a8428c471a64c71f249478d68c1b94882d688abde2643
+Install only the following 18 files.
+u9-game-dev/SKILL.md
+u9-game-dev/agents/openai.yaml
+u9-game-dev/references/art-review.md
+u9-game-dev/references/build-recipe.md
+u9-game-dev/references/knowledge-effect.md
+u9-game-dev/references/play-checks.md
+u9-game-dev/references/playable-challenges.md
+u9-game-dev/references/scene-art.md
+u9-game-dev/references/visual-trace.md
+u9-game-dev/scripts/art_review.py
+u9-game-dev/scripts/build_recipe.py
+u9-game-dev/scripts/check_routes.py
+u9-game-dev/scripts/game_progress.py
+u9-game-dev/scripts/icon_sheet.py
+u9-game-dev/scripts/knowledge_effect.py
+u9-game-dev/scripts/play_checks.py
+u9-game-dev/scripts/playtest_game.py
+u9-game-dev/scripts/visual_trace.py
+
+Install under .agents/skills/ for Codex, Cursor or Antigravity, or .claude/skills/ for Claude Code. WorkBuddy uses Skills > Add Skill > Upload Skill. Otherwise use the documented importer. Back up and update an unmodified older official copy. Preserve custom or newer files and report conflicts.
 
 3. After verifying the Skill, merge this block once into AGENTS.md at the project root. If the official rule is already there, update only its Skill path to avoid duplicate triggers. For Claude Code use CLAUDE.md and change .agents/ to .claude/ in the path. For other importers use the installed Skill name in supported project instructions. Create the file if missing. Preserve unrelated rules, skip an identical rule even under a different heading, and ask before resolving a conflict. Never change global instructions.
 ## U9 game development
@@ -93,7 +113,9 @@ For video game development tasks, including research, design, planning, art dire
 
 ## Official game development Skill
 
-**New in v1.11.1.** Use the free `find_best_references` tool to search by action, camera, orientation and screen purpose. The Skill checks the returned pictures and source IDs. It tracks candidates, delivered images and adopted references separately. Before calling `get_screen_image`, it checks both spending authorization and the shared image quota. If the quota runs out or the server returns HTTP 429, it stops, reports missing pictures and respects the retry time. See [how to choose and verify references](skills/u9-game-dev/references/visual-trace.md#select-references).
+**New in v1.14.0.** Start with [one playable interaction](skills/u9-game-dev/references/build-recipe.md). Replay the same input to [review framing, lighting and occlusion](skills/u9-game-dev/references/art-review.md), [check timing](skills/u9-game-dev/references/play-checks.md) and [measure the effect of a design change](skills/u9-game-dev/references/knowledge-effect.md).
+
+**v1.11.1.** Use the free `find_best_references` tool to search by action, camera, orientation and screen purpose. The Skill checks the returned pictures and source IDs. It tracks candidates, delivered images and adopted references separately. Before calling `get_screen_image`, it checks both spending authorization and the shared image quota. If the quota runs out or the server returns HTTP 429, it stops, reports missing pictures and respects the retry time. See [how to choose and verify references](skills/u9-game-dev/references/visual-trace.md#select-references).
 
 **In v1.10.0.** Find a shortest input sequence that strands the player in a level graph. The [playable challenges guide](skills/u9-game-dev/references/playable-challenges.md) covers pursuit, dodge timing, attacks through walls and effects that obscure danger. Run the checker offline and replay its findings in the game.
 
@@ -119,7 +141,9 @@ Each screen uses its matching reference image and layout regions when available.
 
 For a formal design review, use the original exported HTML. The handoff checks that the file you see matches the report receipt and revision. An unchecked draft does not authorize implementation.
 
-[Download v1.11.1](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.11.1.zip) · [Read SKILL.md](skills/u9-game-dev/SKILL.md) · [Interactive examples](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#skills) · [Previous release v1.11.0](skills/u9-game-dev-v1.11.0.zip) · [v1.10.0](skills/u9-game-dev-v1.10.0.zip) · [v1.9.1](skills/u9-game-dev-v1.9.1.zip)
+[Download v1.14.0](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.14.0.zip) · [Read SKILL.md](skills/u9-game-dev/SKILL.md) · [Interactive examples](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp_en#skills) · [Previous release v1.11.1](skills/u9-game-dev-v1.11.1.zip) · [v1.11.0](skills/u9-game-dev-v1.11.0.zip) · [v1.10.0](skills/u9-game-dev-v1.10.0.zip) · [v1.9.1](skills/u9-game-dev-v1.9.1.zip)
+
+Projects that already use uten-game-dev can keep their existing references with the [UTen compatibility package v1.14.0](skills/uten-game-dev-v1.14.0.zip). Install only one package. The UTen SHA-256 is `5acd43b40f0a79ce53f87fafee305715634b528109aa0f4fe61e70ed585efc99`.
 
 For a new game, review the supplied references and all key screens in one overview. After approval, try licensed assets first and batch the remaining artwork across screens. Check actual gameplay frames and illustrated controls before reporting a finished UI. For 3D games, plan texture, lighting and VFX needs alongside real model and material checks.
 

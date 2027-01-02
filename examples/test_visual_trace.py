@@ -37,7 +37,7 @@ class TraceTests(unittest.TestCase):
                         search=[dict(role="actor",query="player",ids=[],decision="no match")],prompt="make layer")
         row=dict(id="action",mode="generated",code="game.js",binding="drawHero",file="art.png",batch="one",
                  hidden="hidden.png",frame="17",test="running",assessment="hero at left")
-        self.report=SimpleNamespace(root=self.root,gaps=[],progress={"drawing":[row]},references=set(),
+        self.report=SimpleNamespace(root=self.root,gaps=[],progress={"drawing":[row]},references=set(),pairs={},
                          records={"tests":[dict(id="running",_done=True,_sha="hash",screenshot="play.png",state="hud",
                                                 frame="17",viewport="320x180")]})
 
@@ -48,11 +48,15 @@ class TraceTests(unittest.TestCase):
             return dict(file="art.png",call_id="local-fixture")
         vt.dispatch(self.root,self.raw,self.batch,sender)
         self.assertEqual(len(vt.verify(self.report,self.spec)),1,self.report.gaps)
+        source = self.spec["references"][0]
+        self.assertEqual(self.report.pairs, {("a",source["sha256"]):("hash","action","hero at left")})
         for changed in [dict(binding="fake"),dict(hidden="play.png"),dict(hidden="phone.png"),dict(file="guide.png"),
                         dict(frame="771"),dict(test="none"),dict(mode="text_only")]:
             old=self.report.progress["drawing"][0]
             self.report.progress["drawing"]=[dict(old,**changed)]
+            self.report.pairs.clear()
             self.assertFalse(vt.verify(self.report,self.spec),changed)
+            self.assertEqual(self.report.pairs,{})
             self.report.progress["drawing"]=[old]
         (self.root/"guide.png").write_bytes((self.root/"hidden.png").read_bytes())
         self.assertFalse(vt.verify(self.report,self.spec))

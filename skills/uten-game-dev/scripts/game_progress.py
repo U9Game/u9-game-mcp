@@ -1,5 +1,6 @@
 """Build a private, self-contained development log. Python 3.9+, no network.
 
+python game_progress.py --project GAME --preflight --goal "player actions and constraints"
 python game_progress.py --project GAME --plan REV/plan.json --init
 python game_progress.py --project GAME --plan REV/plan.json --check
 
@@ -285,6 +286,7 @@ def baseline(data, plan):
                        and craft.get("icons") is not False),
         "candidates": candidates, "library_disabled": materials.get("status") == "disabled",
         "references": list(plan_references(data, plan)),
+        "quota": mapping(mapping(data.get("reference_receipt")).get("image_quota")),
         "advice": clean(mapping(plan.get("first_look")).get("application_line")),
         "suggestions": join(mapping(mapping(plan.get("knowledge")).get("skills")).keys()),
     }
@@ -348,6 +350,10 @@ def starter(base, root):
         data["drawing"] = [dict(id=j["id"],state=j["state"],level=j.get("level"),mode="",batch="",file="",code="",
                                 binding="",test="",hidden="",frame="",assessment="",reason="",adoption="")
                            for j in base["drawing"]["jobs"]]
+        if base["drawing"].get("production"):
+            for entry in data["drawing"]:
+                if entry["id"] == "action":
+                    entry["motion"] = dict(before="",after="",input="",xywh=[])
     if base["frames"]:
         for row in data.get("assets", []):
             if row["role"] in base["visible_roles"]:
@@ -415,7 +421,7 @@ def trace(steps):
 
 
 class Report:
-    def __init__(self, root, base, progress, images, has_plan):
+    def __init__(self, root, base, progress, images, has_plan, *, preview=False):
         self.root = root
         self.base = base
         self.progress = progress
@@ -423,6 +429,7 @@ class Report:
         self.has_plan = has_plan
         self.gaps = []
         self.visual_audit = []
+        self.pairs = {}
         self.media = {}
         self.references = set()
         self.runtime = set()
@@ -432,6 +439,11 @@ class Report:
         self.mode = clean(progress.get("mode")) or base["mode"]
         self.game = {k: clean(mapping(progress.get("gameplay")).get(k)) or v for k, v in base["gameplay"].items()}
         self.entry = clean(progress.get("entry")) if progress.get("entry") else find_entry(root)
+        if preview:
+            self.records = {"references": [r for r in self.merge("references") if r.get("_bound")]}
+            for r in self.records["references"]:
+                self.picture(r, True)
+            return
         self.records = {section: self.merge(section) for section in SECTIONS}
         self.verify()
 
@@ -500,6 +512,16 @@ class Report:
             sha = hashlib.sha256(raw).hexdigest()
             if len(raw) > IMAGE_LIMIT or (digest and sha != digest.lower()):
                 raise ValueError()
+            if bound and sha not in self.media:
+                from io import BytesIO
+                from PIL import Image
+                try:
+                    with Image.open(BytesIO(raw), formats=("PNG", "JPEG", "WEBP")) as im:
+                        if im.width * im.height > 24_000_000:
+                            raise ValueError()
+                        im.load()
+                except (Image.DecompressionBombError, SyntaxError, EOFError) as exc:
+                    raise ValueError() from exc
             if not reference and sha in self.references:
                 self.gaps.append(name + " · 请用运行截图替换参考图")
                 return
@@ -867,9 +889,12 @@ class Report:
                     goal = normalize_goal(r.get("objective", ""))
                     if not goal or not r.get("failure") or (len(levels) > 1 and not r.get("change")):
                         self.gaps.append(name + " · 核对目标、挑战变化和失败条件")
-                    if goal and goal in objectives:
-                        self.gaps.append(name + " · 关卡目标重复，请与 " + objectives[goal] + " 区分")
-                    objectives[goal] = name
+                    # A shared goal can have distinct layouts, rules or budgets.
+                    challenge = normalize_goal(clean(r.get("change")))
+                    signature = (goal, challenge)
+                    if goal and signature in objectives:
+                        self.gaps.append(name + " · 关卡目标重复且挑战变化相同，请与 " + objectives[signature] + " 区分")
+                    objectives[signature] = name
                 if status not in ("done", "passed"):
                     self.gaps.append(name + " · " + ("核对豁免条件与原因" if status == "na" else STATUS.get(status, "未知状态")))
                 elif not r.get("evidence"):
@@ -962,6 +987,12 @@ def card(report, section, row, shown):
             shown.add(sha)
             media = (f'<figure id="p{sha}"><a href="#p{sha}"><img loading="lazy" src="{report.media[sha]}" alt="{name}"></a>'
                      f'<figcaption>{kind} · SHA-256 {sha[:12]} <a href="#{section}">收起</a></figcaption></figure>')
+        if section == "references" and row.get("_bound") and (row["source"], sha) in report.pairs:
+            frame, job, assessment = report.pairs[row["source"], sha]
+            media = (f'<div class="pair">{media}<figure><a href="#p{frame}">'
+                     f'<img loading="lazy" src="{report.media[frame]}" alt="运行截图 · {esc(job)}"></a>'
+                     f'<figcaption>实机对照 · {esc(job)} · {frame[:12]}</figcaption></figure></div>'
+                     f'<p class="note">实测记录　{esc(assessment)}</p>')
     elif section == "references" and not row.get("_catalog_only"):
         media = '<p class="missing">原图未核实，不能据此确认视觉细节。</p>'
     return (f'<article><div><header><h3>{name}</h3><b class="{tone}">{label}</b></header>'
@@ -990,6 +1021,8 @@ b:empty{display:none}.ok{background:#dff2e9;color:#115f50}.warn,.missing{color:#
 dl{display:grid;grid-template-columns:7em 1fr;gap:5px 12px;margin-top:12px}dd{margin:0;font-size:15px;white-space:pre-wrap}
 figure{margin-top:14px;background:#eeefea;border-radius:8px;padding:12px}img{display:block;width:100%;max-height:380px;object-fit:contain;cursor:zoom-in}
 figure:target img{max-height:none;cursor:auto}figure:target{outline:2px solid #25635d}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.pair img{height:310px}.pair figure:target{grid-column:1/-1}.pair figure:target img{height:auto}
 figcaption{font:13px/1.6 monospace;padding-top:10px}figure:not(:target) figcaption a{display:none}
 details{padding:18px 24px;border-radius:12px;background:#fff6e7;color:#753d23}summary{font-weight:700;cursor:pointer}
 ol{margin-bottom:0;padding-left:24px}li{padding:5px 0}footer{margin-top:36px;border-top:1px solid #ccd5cf;padding-top:20px}
@@ -997,6 +1030,56 @@ ol{margin-bottom:0;padding-left:24px}li{padding:5px 0}footer{margin-top:36px;bor
 dl{grid-template-columns:4em 1fr;gap:6px 10px}article{padding:14px}nav{justify-content:start;gap:8px 19px}.top{font-size:12px}}
 @media print{nav{display:none}article,figure{break-inside:avoid}body{padding:0}*{print-color-adjust:exact}img{max-height:60vh}}
 """
+
+
+def reference_status(report):
+    refs = [r for r in report.records["references"] if r.get("_bound")]
+    verified = [r for r in refs if r.get("_sha")]
+    notes = sum(bool(r.get("observed") and r.get("adoption")) for r in verified)
+    paired = sum((r["source"], r["_sha"]) in report.pairs for r in verified)
+    status = (f"计划图源 {len(refs)} · 本地可读 {len(verified)} · 有读图和取舍记录 {notes} · 有实机对照 {paired}。")
+    if len(verified) < len(refs):
+        status += "核对原回包中的图片块、图号和摘要。若只保存了结构化结果，补用本地同摘要原件。"
+    elif not refs:
+        status += "本次没有可核对的计划图源。目录查询和示例图不能证明收到参考图。"
+    quota = report.base.get("quota", {})
+    if quota.get("remaining") == 0 or quota.get("status") == "exhausted":
+        status += "图片额度已用完，停止补图。"
+    return status
+
+
+def preview_references(report):
+    """Render only locally verified plan pictures, before the first drawing job."""
+    from visual_trace import folder
+    status = reference_status(report)
+    print(status)
+    seen = set()
+    content = "".join(card(report, "references", r, seen) for r in report.records["references"])
+    private = folder(report.root)
+    # A host may support local image viewing without an HTML renderer. Export only
+    # validated original bytes under digest-derived names. Never replace another file.
+    for sha, uri in report.media.items():
+        mime, encoded = uri.split(",", 1)
+        ext = mime.split("/")[1].split(";")[0]
+        file = private / f"reference-{sha}.{ext}"
+        if file.is_symlink():
+            raise ValueError("Unsafe reference path")
+        if file.exists():
+            if asset_hash(report.root, file.relative_to(report.root).as_posix()) != sha:
+                raise ValueError("Saved reference changed")
+        else:
+            with file.open("xb") as handle:
+                handle.write(base64.b64decode(encoded, validate=True))
+        print("Inspect", file.relative_to(report.root).as_posix())
+    out = private / "REFERENCE.html"
+    save_report(out, MARK + f"""<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'">
+<title>绘制前核图</title><style>{STYLE}</style></head><body><main id="references">
+<div class="top">U9　/　绘制前核图　·　仅限本地对照</div><h1>{esc(report.base['title']) or '参考图与取舍'}</h1>
+<p>{esc(status)}</p><p class="note">点开实图。先找出玩家操作的物件、视觉焦点和留白，再确定本作要改什么。
+只按标明的用途借鉴。缺图时原创补足，不重复付费策划。</p>{content}</main></body></html>""")
+    print("Open .u9-art/REFERENCE.html before drawing. Keep .u9-art private.")
 
 
 def render(report):
@@ -1037,6 +1120,12 @@ def render(report):
         parts.append(f'<details id="gaps" open><summary>待修与未测 · {len(report.gaps)}</summary><ol>{todo}</ol></details>')
     else:
         parts.append('<p id="gaps">记录检查未发现缺项，仍需核对实际运行表现。</p>')
+    if getattr(report, "play_audit", None):
+        review = report.play_audit
+        parts.append("<section><h2>关键操作与实机复核</h2>")
+        for line in review:
+            parts.append("<article>" + esc(line) + "</article>")
+        parts.append("</section>")
     if report.visual_audit:
         parts.append("<section><h2>从构图到实机</h2><p>逐层隐藏检查可见变化。调用方自报仍需对照工具日志，像素变化需结合画面判断。</p>")
         for line in report.visual_audit:
@@ -1047,7 +1136,7 @@ def render(report):
         parts.append(f'<section id="{key}"><h2><small>{n:02}</small>{heading}</h2>')
         note = {"levels": join([base["basis"], base["phases"]]),
                 "assets": report.asset_summary,
-                "references": join([base["advice"], "点图查看大图。档案图仅用于对照，不能据此推断素材授权。"]),
+                "references": join([reference_status(report), base["advice"], "点图查看大图。画面效果需人工判断，档案图仅用于对照。"]),
                 "knowledge": "计划建议，尚需核对实际调用 · " + base["suggestions"] if base["suggestions"] else ""}.get(key)
         if note:
             parts.append(f'<p class="note">{esc(note)}</p>')
@@ -1151,18 +1240,151 @@ def check_lookups(root, has_plan):
     return f"本地核对查询回执 {len(found.intersection(LOOKUPS))}/5{extra} · {scope}。回执与采用分开核对", issues
 
 
+def begin_recipe(root, goal, actions):
+    """Preserve edited recipes, old build markers and unrelated project files."""
+    from build_recipe import build_recipe
+    path = root / "recipe.json"
+    if path.is_symlink():
+        raise ValueError("Unsafe recipe")
+    if path.exists():
+        recipe = read_json(path)
+        if recipe.get("version") != 1 or not isinstance(recipe.get("actions"), list):
+            raise ValueError("Unrecognized recipe.json")
+        print("Reusing recipe.json. Check its actions against the current request.")
+    else:
+        recipe = build_recipe(goal, actions or None)
+        with path.open("x", encoding="utf-8") as handle:
+            json.dump(recipe, handle, ensure_ascii=False, indent=2)
+    print("Review recipe.json before production. Core actions:",
+          ", ".join(clean(row.get("label")) for row in rows(recipe["actions"])) or "add the actual player actions")
+
+
+def uses_recipe(root, state):
+    if state.get("recipe"):
+        return True
+    # A client may rewrite the marker using the old schema. Keep the action
+    # checks for our drafts, without claiming unrelated files in older games.
+    if not (root / "recipe.json").is_file():
+        return False
+    from play_checks import read
+    try:
+        doc = read(root, "recipe.json")
+    except (ValueError, OSError, RuntimeError, RecursionError):
+        return False
+    return (isinstance(doc, dict) and doc.get("version") == 1
+            and isinstance(doc.get("actions"), list) and isinstance(doc.get("production"), list))
+
+
+def review_enabled(root, state):
+    """Leave projects made before the joint art and knowledge review opt-in."""
+    if state.get("review_version") == 1:
+        return True
+    if not (root / "recipe.json").is_file():
+        return False
+    from play_checks import read
+    try:
+        return mapping(mapping(read(root, "recipe.json")).get("art_direction")).get("version") == 1
+    except (ValueError, OSError, RuntimeError, RecursionError):
+        return False
+
+
+def review_templates(root):
+    from art_review import template as art_template
+    from knowledge_effect import template as effect_template
+    for filename, make in (("art-review.json", art_template), ("knowledge-effects.json", effect_template)):
+        path = root / filename
+        if not path.exists() and not path.is_symlink() and not (root / "work" / filename).exists():
+            with path.open("x", encoding="utf8") as f:
+                json.dump(make(), f, ensure_ascii=False, indent=2)
+
+
+def review_audit(report, state):
+    from art_review import verify as visual
+    from knowledge_effect import verify as effects
+    enabled = review_enabled(report.root, state)
+    result = []
+    for label, name, check in (("同屏美术", "art-review.json", visual),
+                               ("知识效果", "knowledge-effects.json", effects)):
+        if not enabled and not any((folder / name).is_file() for folder in (report.root, report.root / "work")):
+            continue
+        try:
+            outcome = check(report.root)
+        except (OSError, ValueError, RuntimeError, RecursionError, TypeError, AttributeError, KeyError):
+            outcome = dict(status="incomplete", gaps=["检查 " + name + " 与证据文件"])
+        report.gaps.extend(label + " · " + clean(g) for g in outcome.get("gaps", []))
+        status = {"pass": "记录齐备", "fail": "需返修"}.get(outcome.get("status"), "证据不足")
+        if check is visual:
+            result.append(f"{label} · {status} · 已核对 {outcome.get('frames', 0)} 帧 · 画风与动作须看实图复核")
+        else:
+            result.append(join([label, status, clean(outcome.get("summary"))]))
+            linked = {row["id"] for row in outcome.get("results", [])
+                      if row.get("outcome") in ("adopted", "improved", "unchanged", "regressed")}
+            for row in report.records["knowledge"]:
+                if (row.get("source") and row.get("usage") and row.get("status") != "na"
+                        and row.get("id") not in linked):
+                    report.gaps.append("知识效果 · " + record_name(row) + " 缺同 ID 的采用记录")
+            for row in outcome.get("results", []):
+                if "primary" in row:
+                    m = row["primary"]
+                    result.append(join([clean(row["id"]), clean(m["metric"]),
+                                        f"{m['before']:.4g} → {m['after']:.4g}",
+                                        f"{row['cases']} 个配对用例", clean(row["outcome"])]))
+    return result
+
+
+def recipe_actions(root):
+    from play_checks import definitions, read
+    recipe = read(root, "recipe.json")
+    if not isinstance(recipe, dict) or recipe.get("version") != 1 or not rows(recipe.get("actions")):
+        raise ValueError("Define the actual actions in recipe.json")
+    definitions(recipe["actions"])
+    return recipe["actions"]
+
+
+def play_audit(report, state):
+    """Track query, adoption and tested use separately, including free builds."""
+    from play_checks import verify
+    required = []
+    if state.get("recipe") or (report.root / "recipe.json").exists():
+        try:
+            required = recipe_actions(report.root)
+        except (ValueError, OSError, RuntimeError, RecursionError):
+            report.gaps.append("缺少或无法读取 recipe.json 的核心操作，请核对本次需求")
+    result = verify(report.root, required=required)
+    report.gaps.extend("操作复核 · " + msg for msg in result["gaps"])
+    status = {"pass": "记录通过", "fail": "需返修", "incomplete": "证据不足"}[result["status"]]
+    audit = [join([status, "操作 " + "、".join(result["actions"]), f"截图 {result['frames']} 张",
+                   "检查 " + "、".join(result["checks"])])]
+    tested = {r["id"] for r in report.records["tests"] if r.get("_done") and r.get("_sha") and r.get("id")}
+    for section, step, title in (("knowledge", "skills", "知识"), ("assets", "assets", "素材")):
+        receipts = [r for r in rows(state.get("receipts")) if r.get("step") == step]
+        used = [r for r in report.records[section] if r.get("status") != "na" and r.get("source")
+                and r.get("usage") and r.get("origin") != "original"]
+        backed = [r for r in used if r.get("evidence") in tested and (section != "assets" or r.get("binding"))]
+        audit.append(f"{title} · 查询 {len(receipts)} 次 · 有结果 {sum(type(r.get('count')) is int and r['count'] > 0 for r in receipts)} 次"
+                     f" · 记录采用 {len(used)} 项 · 关联通过测试和截图 {len(backed)} 项")
+        for r in used:
+            if r not in backed:
+                report.gaps.append(title + " · " + record_name(r) + " 请用 evidence 关联带图的通过测试，素材须填写 binding")
+    return audit
+
+
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     cli.add_argument("--project", type=Path, default=Path.cwd(), help="existing game directory")
     cli.add_argument("--plan", type=Path, help="MCP result or structuredContent (default GAME/plan.json)")
     cli.add_argument("--progress", type=Path, help="local record (default GAME/progress.json)")
     cli.add_argument("--out", type=Path, help="HTML destination (default GAME/PROGRESS.html)")
+    cli.add_argument("--goal", help="with --preflight, prepare an editable local recipe.json")
+    cli.add_argument("--action", action="append", help="explicit player action, repeat as needed with --goal")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--init", action="store_true", help="write a new editable template, never overwrite")
     mode.add_argument("--check", action="store_true", help="export, then exit 1 for gaps, 0 for complete records")
     mode.add_argument("--preflight", action="store_true", help="start a private lookup record before production")
     mode.add_argument("--verify-lookups", action="store_true", help="verify the free catalogue replies for this build")
     args = cli.parse_args(argv)
+    if (args.goal and not args.preflight) or (args.action and not args.goal):
+        cli.error("Use --preflight --goal for action planning")
     try:
         root = args.project.resolve(strict=True)
         if not root.is_dir():
@@ -1175,6 +1397,19 @@ def main(argv=None):
         has_plan = args.plan is not None or plan.exists()
         if args.preflight:
             current = session(root, True)
+            if args.goal:
+                new_recipe = not (root / "recipe.json").exists()
+                begin_recipe(root, args.goal, args.action)
+                current["recipe"] = "recipe.json"
+                if new_recipe:
+                    current["review_version"] = 1
+                if review_enabled(root, current):
+                    review_templates(root)
+                    print("Keep the free list_skills response. Pick an application card, save a baseline, compare the same inputs and inspect full frames in art-review.json.")
+                marker = root / ".u9-build.json"
+                with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=root, delete=False) as tmp:
+                    json.dump(current, tmp, ensure_ascii=False, indent=2)
+                os.replace(tmp.name, marker)
             print("build_id", current["build_id"])
             print("Save per-step build_receipt and decisions in .u9-build.json. Free queries first: get_catalog genre/project, search_archived_screens, list_skills, list_assets. File delivery and credit authorization are separate.")
             return 0
@@ -1188,6 +1423,14 @@ def main(argv=None):
                 return 1
             status, errors = check_lookups(root, has_plan)
             print(status, *errors, sep="\n")
+            if has_plan:
+                preview = Report(root, baseline(data, design), log, images, True, preview=True)
+                preview_references(preview)
+                errors.extend(preview.gaps)
+                for issue in preview.gaps:
+                    print(issue)
+            else:
+                print("未提供计划图源。目录回执不含参考图，按授权范围原创绘制。")
             return int(bool(errors))
         base = baseline(data, design)
         if not has_plan and (args.init or session(root)):
@@ -1198,13 +1441,35 @@ def main(argv=None):
             if not has_plan or mapping(design.get("scene_art")).get("drawing"):
                 current = session(root, True)
                 print("Run --verify-lookups before drawing. Free catalogue checks use build_id", current["build_id"])
+            template = starter(base, root)
+            if uses_recipe(root, session(root)):
+                from play_checks import template as action_template
+                if review_enabled(root, session(root)):
+                    review_templates(root)
+                actions = recipe_actions(root)
+                checks = root / "play-checks.json"
+                if not checks.exists():
+                    with checks.open("x", encoding="utf-8") as f:
+                        json.dump(action_template(actions), f, ensure_ascii=False, indent=2)
+                for r in template["knowledge"]:
+                    r.update(query="", evidence="", reason="")
+                for r in template["assets"]:
+                    r.setdefault("binding", "")
+                print("Fill play-checks.json with actual measurements and project-relative frames.")
             with progress.open("x", encoding="utf-8") as f:
-                json.dump(starter(base, root), f, ensure_ascii=False, indent=2)
+                json.dump(template, f, ensure_ascii=False, indent=2)
             print("Created progress template. Fill actual evidence before checking.")
             return 0
         report = Report(root, base, log, images, has_plan)
         report.lookup_status, errors = check_lookups(root, has_plan)
         report.gaps.extend(errors)
+        state = session(root)
+        if uses_recipe(root, state) or (root / "play-checks.json").exists():
+            report.play_audit = play_audit(report, state)
+        if review_enabled(root, state) or any(
+                (folder / name).is_file() for folder in (root, root / "work")
+                for name in ("art-review.json", "knowledge-effects.json")):
+            report.play_audit = getattr(report, "play_audit", []) + review_audit(report, state)
         save_report(out, render(report))
         print(f"Exported offline HTML. Gaps: {len(report.gaps)}. Runtime images: {len(report.runtime)}.")
         return int(args.check and bool(report.gaps))

@@ -1,4 +1,4 @@
-"""Keep the public U9 Skill, downloadable ZIP and copyable prompts in sync."""
+"""Keep both public Skills, downloadable ZIPs and copyable prompts in sync."""
 import hashlib
 from pathlib import Path
 import re
@@ -11,6 +11,28 @@ SOURCE = ROOT / 'skills' / SKILL
 
 
 class SkillBundleTests(unittest.TestCase):
+    def test_compatibility_release_matches_u9_and_both_guides(self):
+        def version(path):
+            spec = (path / 'SKILL.md').read_text('utf8')
+            self.assertIn('name: ' + path.name + '\n', spec)
+            return re.search(r'^  version: "([0-9.]+)"', spec, re.MULTILINE).group(1)
+
+        legacy = SOURCE.parent / 'uten-game-dev'
+        release = version(SOURCE)
+        self.assertEqual(version(legacy), release)
+        current_zip = SOURCE.parent / f'{SKILL}-v{release}.zip'
+        legacy_zip = SOURCE.parent / f'{legacy.name}-v{release}.zip'
+        with ZipFile(current_zip) as current, ZipFile(legacy_zip) as archive:
+            self.assertCountEqual(archive.namelist(), [
+                legacy.name + '/' + name.split('/', 1)[1] for name in current.namelist()
+            ])
+            for name in archive.namelist():
+                self.assertEqual(archive.read(name), (legacy.parent / name).read_bytes(), name)
+        for document in ('README.md', 'README.zh-CN.md'):
+            guide = (ROOT / document).read_text('utf8')
+            self.assertIn('skills/' + legacy_zip.name, guide)
+            self.assertIn(hashlib.sha256(legacy_zip.read_bytes()).hexdigest(), guide)
+
     def test_release_matches_source_and_instructions(self):
         spec = (SOURCE / 'SKILL.md').read_text('utf8')
         self.assertIn('name: ' + SKILL + '\n', spec)

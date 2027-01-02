@@ -73,11 +73,31 @@ U9 通过模型上下文协议（MCP）把游戏参考图和引擎指南接入 A
 1. 通过 Streamable HTTP 连接 U9-Game-MCP，地址为 https://mcp.uuu9.com/mcp
 按地址复用已有连接。旧连接指向其他地址时，先向我确认再更新地址，并保留原名称。同名冲突不要覆盖。由我在浏览器中确认 OAuth，不要在聊天中索要密码或令牌。
 
-2. 使用 u9-game-dev v1.11.1。相同版本直接复用。缺少或过旧时下载官方包
-https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.11.1.zip
+2. 使用 u9-game-dev v1.14.0。相同版本直接复用。缺少或过旧时下载官方包
+https://raw.githubusercontent.com/U9Game/u9-game-mcp/main/skills/u9-game-dev-v1.14.0.zip
 解压前核对 SHA-256，不一致就停止安装并报告。
-4986fca4a32539f234fd9080906b9fdd39284ba5cca9b76d6882a5adff7efa26
-只安装 u9-game-dev/SKILL.md、u9-game-dev/agents/openai.yaml、u9-game-dev/references/scene-art.md、u9-game-dev/scripts/game_progress.py、u9-game-dev/references/visual-trace.md、u9-game-dev/scripts/visual_trace.py、u9-game-dev/scripts/icon_sheet.py、u9-game-dev/references/playable-challenges.md、u9-game-dev/scripts/check_routes.py 和 u9-game-dev/scripts/playtest_game.py。Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时，先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
+3748dc526c28e658835a8428c471a64c71f249478d68c1b94882d688abde2643
+只安装下面 18 个文件。
+u9-game-dev/SKILL.md
+u9-game-dev/agents/openai.yaml
+u9-game-dev/references/art-review.md
+u9-game-dev/references/build-recipe.md
+u9-game-dev/references/knowledge-effect.md
+u9-game-dev/references/play-checks.md
+u9-game-dev/references/playable-challenges.md
+u9-game-dev/references/scene-art.md
+u9-game-dev/references/visual-trace.md
+u9-game-dev/scripts/art_review.py
+u9-game-dev/scripts/build_recipe.py
+u9-game-dev/scripts/check_routes.py
+u9-game-dev/scripts/game_progress.py
+u9-game-dev/scripts/icon_sheet.py
+u9-game-dev/scripts/knowledge_effect.py
+u9-game-dev/scripts/play_checks.py
+u9-game-dev/scripts/playtest_game.py
+u9-game-dev/scripts/visual_trace.py
+
+Codex、Cursor、Antigravity 放在项目的 .agents/skills/ 下，Claude Code 放在 .claude/skills/ 下。WorkBuddy 通过「技能 → 添加技能 → 上传技能包」导入。其他客户端使用其支持的导入方式。旧版官方文件未经修改时，先备份再升级。保留自定义版本和更新版本，遇到冲突先说明。
 
 3. 确认 Skill 可用后，把下方规则合并到项目根目录的 AGENTS.md，仅添加一次。若已有官方旧规则，只更新其中的 Skill 路径，避免重复触发。文件缺失就新建，保留其他规则。若已有指向同一 Skill 的相同规则，只是标题不同，不要重复添加。有冲突先问我。Claude Code 使用 CLAUDE.md，同时将下方路径的 .agents/ 换成 .claude/。通过客户端导入时，在支持的项目指令中按已安装的技能名引用。不要修改全局设置。
 ## U9 game development
@@ -92,6 +112,8 @@ For video game development tasks, including research, design, planning, art dire
 [查看简短的 AGENTS.md 指引](skills/AGENTS.snippet.md)
 
 ## 官方游戏开发 Skill
+
+**v1.14.0 更新。** 先做一段能操作的核心玩法，再用同一段输入核对画面和操作反馈。用[实机美术检查](skills/u9-game-dev/references/art-review.md)检查主体占幅、光影和遮挡，用[动作检查](skills/u9-game-dev/references/play-checks.md)复测判定时机。另见[制作步骤](skills/u9-game-dev/references/build-recipe.md)和[改动前后对照](skills/u9-game-dev/references/knowledge-effect.md)。
 
 **v1.11.1 更新。** 免费工具 `find_best_references`，可按操作、视角、横竖屏和页面用途筛选候选。Skill 会核对实际返回的图片和来源编号，分别记录候选、已收到的图片与最终采用的参考。补图前分别核对积分授权和图片额度。额度耗尽或收到 HTTP 429 时，停止调用 `get_screen_image`，说明缺少的图片和服务端给出的重试时间。详见[选图与验图步骤](skills/u9-game-dev/references/visual-trace.md#select-references)。
 
@@ -119,7 +141,9 @@ For video game development tasks, including research, design, planning, art dire
 
 交付正式评审稿时，AI 应核对最终 HTML、版本及同目录的凭据，分享核验过的原件。未经核验的草案只供阅读，正式开发仍需用户明确确认。
 
-[下载 v1.11.1](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.11.1.zip) · [阅读 SKILL.md](skills/u9-game-dev/SKILL.md) · [官网交互示例](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#skills) · [历史版 v1.11.0](skills/u9-game-dev-v1.11.0.zip) · [历史版 v1.10.0](skills/u9-game-dev-v1.10.0.zip) · [历史版 v1.9.1](skills/u9-game-dev-v1.9.1.zip)
+[下载 v1.14.0](https://github.com/U9Game/u9-game-mcp/raw/refs/heads/main/skills/u9-game-dev-v1.14.0.zip) · [阅读 SKILL.md](skills/u9-game-dev/SKILL.md) · [官网交互示例](https://mcp.uuu9.com/install?utm_source=github&utm_medium=referral&utm_campaign=u9_game_mcp#skills) · [历史版 v1.11.1](skills/u9-game-dev-v1.11.1.zip) · [历史版 v1.11.0](skills/u9-game-dev-v1.11.0.zip) · [历史版 v1.10.0](skills/u9-game-dev-v1.10.0.zip) · [历史版 v1.9.1](skills/u9-game-dev-v1.9.1.zip)
+
+已使用 uten-game-dev 的项目可以[下载同名兼容包 v1.14.0](skills/uten-game-dev-v1.14.0.zip)，保留项目现有引用。两个包选装一个即可。兼容包 SHA-256 为 `5acd43b40f0a79ce53f87fafee305715634b528109aa0f4fe61e70ed585efc99`。
 
 开发报告用一张低清总览展示关键界面，与素材库参考逐屏对照。确认后先试装授权素材，再一次汇总缺件，跨屏合图。实机出现网页式卡片、默认按钮或整图热点时只能交付原型。3D 项目还会按需规划建模设定、材质贴图、环境、特效和界面分件，并核对实际模型和材质槽。
 

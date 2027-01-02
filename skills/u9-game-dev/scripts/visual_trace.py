@@ -102,6 +102,37 @@ def supplements(root, batch, guides, known):
     return result
 
 
+def check_frame(root, sample, notes, aspect=None):
+    """Reject trivially wrong inputs. Composition and visual quality still need inspection."""
+    from PIL import Image, ImageChops
+    check(isinstance(notes, dict), "Add a reviewed project frame")
+    fields = ("actor", "light", "material", "contact")
+    values = [clean(notes.get(k)) for k in fields]
+    check(all(values) and len(set(values)) == len(fields), "Describe actor, light, material and contact separately")
+    with Image.open(local_file(root, sample["file"])) as im:
+        w,h = im.size
+        check((aspect != "portrait" or h > w) and (aspect != "landscape" or w > h),
+              "Frame direction conflicts with the game")
+        # A strip of swatches has no edges on its second axis. Pixel art can use very few colors.
+        rgb = im.convert("RGBA")
+        bg = Image.new("RGB",im.size)
+        bg.paste(rgb,mask=rgb.getchannel("A"))
+        for offset in ((1,0),(0,1)):
+            check(ImageChops.difference(bg, ImageChops.offset(bg,*offset)).getbbox(), "A palette is not a frame")
+    return dict(zip(fields, values))
+
+
+def study_hashes(contract, blocks):
+    result = set()
+    for item in contract.get("studies", []):
+        n = item["image_number"]
+        if blocks:
+            check(isinstance(n,int) and 0<n<=len(blocks) and
+                  digest(base64.b64decode(blocks[n-1],validate=True)) == item["sha256"], "Study block mismatch")
+        result.add(item["sha256"])
+    return result
+
+
 def prepare(root, raw, batch):
     """Require an authored revision. Bare archive screenshots can never satisfy a study."""
     from PIL import Image
@@ -145,6 +176,16 @@ def prepare(root, raw, batch):
     check(raw is not None or not batch.get("supplements"), "Supplemental pictures require an authorized plan")
     extra = supplements(root, batch, [i["file"] for i in images], refs)
     forbidden = {r["sha256"] for r in refs.values()} | {r["sha256"] for r in extra}
+    contract = spec.get("production", {})
+    protected = study_hashes(contract, blocks)
+    # Also protect unassigned previews, including rejected layout candidates.
+    protected.update(digest(base64.b64decode(b, validate=True)) for b in blocks)
+    forbidden.update(protected)
+    phase = batch.get("phase", "layers" if contract else "legacy")
+    check(phase in ("study","layers") or (phase=="legacy" and not contract), "Choose study or layers")
+    notes = {}
+    if phase=="layers":
+        check(batch.get("style"), "Attach the approved playable frame, not a generated palette")
     check(not any(i["sha256"] in forbidden for i in images),"A study cannot be an archive screenshot")
     for i in images:
         with Image.open(root/i["file"]) as im:
@@ -163,6 +204,8 @@ def prepare(root, raw, batch):
             palette.save(f, "PNG")
         style = photo(root,name)
     check(style["sha256"] not in forbidden | {i["sha256"] for i in images},"Use a distinct, owned style image")
+    if phase=="layers":
+        notes = check_frame(root, style, batch.get("frame_notes"), spec.get("aspect"))
     images.append(dict(style,purpose="style"))
     for item in batch.get("permitted_originals",[]):
         ref = refs[item["source_id"]]
@@ -170,9 +213,25 @@ def prepare(root, raw, batch):
         exact = photo(root,item["file"])
         check(exact["sha256"]==ref["sha256"] and ref["source_id"] in [r["source_id"] for r in sources],"Wrong reference")
         images.append(dict(exact,purpose="original",permission=clean(item["permission"])))
-    prompt = "\n".join([batch["prompt"],"Preserve: "+batch["keep"],"Recompose: "+batch["improve"],
+    check(not study_hashes(contract, []).intersection(i["sha256"] for i in images), "Private study in attachments")
+    direction = []
+    if phase=="study":
+        direction.append("Show one coherent original gameplay frame at the intended view. Include the actor, contact surface and clear interaction space. No baked-in text or controls.")
+    elif phase=="layers":
+        direction.append("Use image %d as the project's approved gameplay frame. Match these features and draw only the requested separate assets." % (len(batch["guides"])+1))
+        direction.extend(k+": "+v for k,v in notes.items())
+    if contract:
+        if contract.get("actor_basis")=="quoted":
+            direction.append("Player or manipulated object: "+contract["actor"])
+        if contract.get("view_basis")=="suggested":
+            direction.append("If consistent with the guide, suggested framing: "+contract["view"])
+        else:
+            direction.append("Camera: "+contract["view"])
+        direction.append("Action: "+contract["action"])
+    prompt = "\n".join([batch["prompt"],*direction,"Preserve: "+batch["keep"],"Recompose: "+batch["improve"],
                         *[j["id"]+" "+j["improve"] for j in selected]])
-    pending = dict(id=key,jobs=batch["jobs"],references=sources,keep=batch["keep"],improve=batch["improve"],
+    pending = dict(id=key,phase=phase,frame_notes=notes,style_kind=("frame" if notes else "sample" if batch.get("style") else "palette"),
+                   jobs=batch["jobs"],references=sources,keep=batch["keep"],improve=batch["improve"],
                    supplements=extra,search=review,inputs=images,prompt=prompt,prepared=time.time_ns())
     save(path/(key+".prepared.json"),pending)
     return dict(prompt=prompt,referenced_image_paths=[str(root/i["file"]) for i in images])
@@ -217,12 +276,20 @@ def size_and_difference(root, a, b):
         return left.size, count, delta.point(lambda x: 255 if x>=10 else 0).getbbox()
 
 
-def verify_entry(root, key, job, known):
+def verify_entry(root, key, job, known, contract=None):
     check(re.fullmatch(r"[A-Za-z0-9_-]{1,60}",key),"未记录生图批次")
     file = local_file(root,".u9-art/"+key+".record.json")
     check(file and file.stat().st_size < 2_000_000,"缺少生图记录")
     row = read_json(file)
     check(row["id"]==key and job["id"] in row["jobs"],"批次与绘图任务不一致")
+    check(row.get("phase") != "study", "草稿不能当分层成品")
+    if contract:
+        check(row.get("phase")=="layers" and row.get("style_kind")=="frame", "缺已试装样张")
+    if row.get("phase")=="layers":
+        samples = [i for i in row["inputs"] if i["purpose"]=="style"]
+        check(len(samples)==1,"缺唯一制作样张")
+        notes = check_frame(root, samples[0], row.get("frame_notes"), (contract or {}).get("aspect"))
+        check(all(k+": "+v in row["prompt"].splitlines() for k,v in notes.items()),"制作约束与实际调用不一致")
     hashes = [i["sha256"] for i in row["inputs"]]
     check(row["actual_count"] == len(hashes) and hashes==row["actual_sha256"] and len(hashes)>=2,"缺少实际附件")
     check(row["completed"]>=row["prepared"] and row["search"] and row["keep"] and row["improve"]
@@ -235,10 +302,39 @@ def verify_entry(root, key, job, known):
     extra = supplements(root, row, guides, known)
     check(extra == row.get("supplements", []), "补图与制图记录不一致")
     forbidden.update(r["sha256"] for r in extra)
+    forbidden.update(study_hashes(contract or {}, []))
     check(not forbidden.intersection(hashes),"仅布局图不能直接传入")
     for item in [*row["inputs"],row["output"]]:
         check(asset_hash(root,item["file"])==item["sha256"],"附件或输出摘要已改变")
     return row
+
+
+def verify_contact(root, tests, shot, motion):
+    """Check for change at the interaction itself. No aesthetic score is inferred."""
+    from PIL import Image, ImageChops
+    check(isinstance(motion,dict), "动作缺少输入前、接触、结果记录")
+    before,after = (tests.get(motion.get(k)) for k in ("before","after"))
+    check(before and after and clean(motion.get("input")), "缺已通过的前后帧或实际输入")
+    region = motion.get("xywh")
+    check(isinstance(region,list) and len(region)==4 and all(type(v) is int for v in region),
+          "接触区域应为 CSS 像素 xywh")
+    x,y,w,h = region
+    check(min(x,y)>=0 and min(w,h)>0, "接触区域越界")
+    crops = []
+    for key in ("scenario", "state", "viewport", "level"):
+        check(shot.get(key) and all(item.get(key)==shot[key] for item in (before,after)), "动作三帧须属于同一次同视口操作")
+    check(all(t.get("frame") for t in (before,shot,after)) and
+          len({t["frame"] for t in (before,shot,after)})==3, "请冻结三个不同帧号")
+    for item in (before,shot,after):
+        name = item["screenshot"]
+        check(photo(root,name)["sha256"]==item["_sha"], "动作帧摘要变化")
+        with Image.open(local_file(root,name)) as im:
+            check(f"{im.width}x{im.height}"==shot["viewport"] and x+w<=im.width and y+h<=im.height, "动作区域或画幅不符")
+            crops.append(im.crop((x,y,x+w,y+h)).convert("RGB"))
+    for other in (crops[0],crops[2]):
+        delta = ImageChops.difference(other, crops[1])
+        check(sum(delta.convert("L").histogram()[10:]) >= min(12,w*h), "接触区未变化，背景变化不能代替动作")
+    return " → ".join(str(t["frame"]) for t in (before,shot,after))
 
 
 def verify(report, spec):
@@ -268,17 +364,19 @@ def verify(report, spec):
             check(code and code.suffix.lower() in {".js",".ts",".html",".mjs",".cs",".gd",".cpp",".lua",".py",".tsx",".jsx",".vue",".json",".tscn"}
                   and code.stat().st_size<=64_000_000 and symbol.encode() in code.read_bytes(),"未在实现中找到绑定")
             art = asset_hash(root,row.get("file"))
-            check(art and art not in report.references,"缺少项目文件或直接复用了参考图")
+            check(art and art not in report.references and art not in study_hashes(spec.get("production",{}), []),
+                  "缺少项目文件或直接复用了参考图")
             note = kind
             sources = list(job["source_ids"])
             if kind=="generated":
-                entry = verify_entry(root,clean(row.get("batch")),job,known)
+                entry = verify_entry(root,clean(row.get("batch")),job,known,spec.get("production"))
                 check(all(art != r["sha256"] for r in entry.get("supplements", [])), "不得直接复用补图")
                 if art!=entry["output"]["sha256"]:
                     check(clean(row.get("transform")) and asset_hash(root,row.get("source_file"))==entry["output"]["sha256"],
                           "缺少切片、转码的原件和转换记录")
                 note = ("适配器记录" if entry["via"]=="adapter" else "调用方自报") + " · 附件 " + str(entry["actual_count"])
                 note += " · " + " / ".join(i["purpose"]+" "+i["sha256"][:12] for i in entry["inputs"])
+                note += " · " + {"frame":"本作试装帧", "palette":"仅配色", "sample":"普通样张"}.get(entry.get("style_kind"),"旧记录")
                 for r in entry.get("supplements", []):
                     if r["job"] == name:
                         sources.append(r["source_id"])
@@ -291,10 +389,16 @@ def verify(report, spec):
             check(shot.get("frame") and shot["frame"]==row.get("frame"),"冻结同一帧并记录帧号")
             size,pixels,box = size_and_difference(root,shot["screenshot"],row.get("hidden"))
             check(f"{size[0]}x{size[1]}"==shot.get("viewport"),"截图与视口不符，请保存 CSS 像素截图")
+            if name=="action" and spec.get("production"):
+                chain = verify_contact(root,tests,shot,row.get("motion"))
+                note += " · " + chain + " · " + clean(row["motion"]["input"])
             if job["state"] in ("victory","failure") or job.get("level"):
                 signature = (shot["_sha"],asset_hash(root,row["hidden"]))
                 check(signature not in seen,"不同关卡或结果复用了对照帧")
                 seen[signature] = name
+            # Pair only after all job, source, frame, binding and layer checks above.
+            for sid in job["source_ids"]:
+                report.pairs.setdefault((sid, known[sid]["sha256"]), (shot["_sha"], name, row["assessment"]))
             audit.append([name," · ".join(sources),note,row["file"],symbol,shot["screenshot"],
                           f"隐藏后变化 {pixels} 像素，范围 {box}",row["assessment"]])
         except (ValueError,KeyError,TypeError,AttributeError,OSError,ImportError,IndexError) as e:

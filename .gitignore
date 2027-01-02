@@ -1,6 +1,7 @@
 # Only public client examples, guides and the approved website media belong here.
 *
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/README.en.md
 !/README.zh-CN.md
@@ -89,3 +90,21 @@
 !/skills/uten-game-dev-v1.11.0.zip
 !/skills/u9-game-dev-v1.11.1.zip
 !/skills/uten-game-dev-v1.11.1.zip
+!/skills/u9-game-dev/references/art-review.md
+!/skills/u9-game-dev/references/build-recipe.md
+!/skills/u9-game-dev/references/knowledge-effect.md
+!/skills/u9-game-dev/references/play-checks.md
+!/skills/u9-game-dev/scripts/art_review.py
+!/skills/u9-game-dev/scripts/build_recipe.py
+!/skills/u9-game-dev/scripts/knowledge_effect.py
+!/skills/u9-game-dev/scripts/play_checks.py
+!/skills/u9-game-dev-v1.14.0.zip
+!/skills/uten-game-dev/references/art-review.md
+!/skills/uten-game-dev/references/build-recipe.md
+!/skills/uten-game-dev/references/knowledge-effect.md
+!/skills/uten-game-dev/references/play-checks.md
+!/skills/uten-game-dev/scripts/art_review.py
+!/skills/uten-game-dev/scripts/build_recipe.py
+!/skills/uten-game-dev/scripts/knowledge_effect.py
+!/skills/uten-game-dev/scripts/play_checks.py
+!/skills/uten-game-dev-v1.14.0.zip
